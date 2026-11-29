@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">SHAKIL STORE — Shop smarter</title>
+  <desc id="desc">Animated orange and charcoal ecommerce banner with the SHAKIL STORE wordmark and shopping bag icon.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="1" stop-color="#292524"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fb923c"><animate attributeName="stop-color" values="#fb923c;#f97316;#fdba74;#fb923c" dur="7s" repeatCount="indefinite"/></stop>
+      <stop offset="1" stop-color="#fbbf24"><animate attributeName="stop-color" values="#fbbf24;#fdba74;#f97316;#fbbf24" dur="7s" repeatCount="indefinite"/></stop>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="34"/></filter>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="1030" cy="70" r="125" fill="#f97316" opacity=".18" filter="url(#blur)">
+    <animate attributeName="cx" values="1030;970;1030" dur="8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="160" cy="330" r="100" fill="#fb923c" opacity=".12" filter="url(#blur)"/>
+  <g fill="none" stroke="#fb923c" stroke-opacity=".25">
+    <path d="M850 0 1200 350M940 0l260 260M760 0l440 440"/>
+    <circle cx="1040" cy="180" r="112" stroke-dasharray="5 12">
+      <animateTransform attributeName="transform" type="rotate" from="0 1040 180" to="360 1040 180" dur="32s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  <g transform="translate(82 104)">
+    <rect x="0" y="0" width="76" height="76" rx="22" fill="url(#glow)"/>
+    <path d="M20 30h36l-4 32H24zM28 31v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#1c1917" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="102" y="35" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="42" font-weight="800" letter-spacing="1.5">SHAKIL STORE</text>
+    <text x="104" y="73" fill="#fdba74" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" letter-spacing="5">SHOP SMARTER · LIVE BETTER</text>
+  </g>
+  <text x="84" y="250" fill="#e7e5e4" font-family="Arial,Helvetica,sans-serif" font-size="22">A modern shopping experience, made for Bangladesh.</text>
+  <g transform="translate(84 282)">
+    <rect width="180" height="42" rx="21" fill="url(#glow)"/>
+    <text x="90" y="27" text-anchor="middle" fill="#1c1917" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="800" letter-spacing="1">EXPLORE THE STORE</text>
+  </g>
+  <text x="1110" y="320" text-anchor="end" fill="#a8a29e" font-family="Arial,Helvetica,sans-serif" font-size="12">SHAKIL STORE · BANGLADESH</text>
+</svg>
