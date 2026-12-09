@@ -106,12 +106,13 @@ Bot: [@Shakil_Store_Ecomarce_Bot](https://t.me/Shakil_Store_Ecomarce_Bot)
 
 The repository includes:
 - A webhook endpoint at `/api/telegram/webhook`.
+- An authenticated new-order notification endpoint at `/api/telegram/order-notification`; after checkout, it reads only the signed-in customer's own order and sends order/customer/product/payment details to the configured admin chat.
 - A protected setup endpoint at `/api/telegram/register`.
 - Admin-only bot access using `TELEGRAM_ADMIN_ID`.
 - Menu views for orders, products, categories, payments, customers, coupons, reviews, banners, delivery, reports and settings.
 - Text commands for updating order status, stock, price, default delivery charge, categories, coupons and payment status.
 
-**Important Telegram status:** The admin command interface is implemented, but automatic new-order notifications must be tested with a valid bot token and server-side Supabase key. The bot token and service-role key are currently empty in the Vercel project environment, so Telegram order delivery is not active until those values are added and the webhook is registered.
+**Important Telegram status:** The admin command interface and the new-order notification code are in the repository. However, the bot token and service-role key are currently empty in the Vercel project environment. Telegram messages cannot be delivered until those values are added, a new production deployment is ready, the webhook is registered, and a real test order is verified.
 
 After setting the required environment variables and redeploying, register the webhook by sending a POST request to:
 
