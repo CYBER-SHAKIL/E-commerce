@@ -41,6 +41,7 @@ function featureLabel(feature: string): string {
 function explainError(message: string): string {
   const value = message.toLowerCase();
   if (value.includes("fetch failed") || value.includes("failed to fetch") || value.includes("network")) return "ওয়েবসাইট প্রয়োজনীয় সার্ভিসের সঙ্গে সংযোগ করতে পারছে না। ইন্টারনেট, সার্ভার বা API সংযোগ পরীক্ষা করা প্রয়োজন।";
+  if (value.includes("invalid login request")) return "Login অনুরোধটি ওয়েবসাইটের Authentication Service গ্রহণ করতে পারেনি। Login form, request format এবং Supabase Auth সংযোগ পরীক্ষা করা প্রয়োজন।";
   if (value.includes("timeout") || value.includes("timed out")) return "নির্ধারিত সময়ের মধ্যে সার্ভিস থেকে উত্তর পাওয়া যায়নি। সার্ভার বা ডেটাবেজ ধীর/অপ্রাপ্য হতে পারে।";
   if (value.includes("permission") || value.includes("row-level security") || value.includes("rls")) return "ডেটাবেজে প্রয়োজনীয় অনুমতি পাওয়া যায়নি। Supabase-এর Access Policy ও ব্যবহারকারীর অনুমতি পরীক্ষা করা প্রয়োজন।";
   if (value.includes("relation") && value.includes("does not exist")) return "ডেটাবেজে প্রয়োজনীয় Table পাওয়া যাচ্ছে না। Database schema বা migration পরীক্ষা করা প্রয়োজন।";
