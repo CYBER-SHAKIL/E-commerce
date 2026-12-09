@@ -13,7 +13,7 @@ export default function StoreChrome({cartCount=0,onCart}:{cartCount?:number;onCa
  useEffect(()=>{document.body.classList.toggle("category-menu-open",open);return()=>document.body.classList.remove("category-menu-open")},[open]);
  const menuCats=useMemo(()=>cats.map(category=>({group:category.name,category})),[cats]);
  const go=(href:string)=>{setOpen(false);router.push(href)};
- const chooseCategory=(key:string,href:string)=>{setActiveCategory(key);setOpen(false);if(path==="/"){window.history.replaceState(null,"",key==="all"?"/#shop":"/#shop");window.dispatchEvent(new CustomEvent("store:select-category",{detail:key}));window.setTimeout(()=>document.getElementById("shop")?.scrollIntoView({behavior:"smooth",block:"start"}),30)}else router.push(href)};
+ const chooseCategory=(key:string,href:string)=>{const found=cats.find(c=>c.id===key||c.slug===key);const selected=found?.slug||found?.id||"all";setActiveCategory(selected);setOpen(false);if(path==="/"){window.history.replaceState(null,"",found?"/?category="+encodeURIComponent(selected)+"#shop":"/#shop");window.dispatchEvent(new CustomEvent("store:select-category",{detail:selected}));window.setTimeout(()=>document.getElementById("shop")?.scrollIntoView({behavior:"smooth",block:"start"}),30)}else router.push(href)};
  return <>
  <div className="site-header-shell"><div className="topline">WELCOME TO <b>SHAKIL STORE</b> · Smart Shopping, সারা বাংলাদেশে হোম ডেলিভারি</div>
  <header className="header"><div className="wrap headrow">
