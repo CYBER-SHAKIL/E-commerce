@@ -1,18 +1,14 @@
-![SHAKIL STORE animated banner](assets/shakil-store-banner.svg)
+# SHAKIL STORE
 
 <p align="center">
-  <img src="assets/shakil-store-logo.svg" alt="SHAKIL STORE logo" width="112" />
+  <strong>Premium, mobile-first e-commerce for Bangladesh</strong><br/>
+  Next.js · React · TypeScript · Supabase · PostgreSQL · Vercel
 </p>
 
-<h1 align="center">SHAKIL STORE</h1>
-<p align="center"><strong>A modern, mobile-first ecommerce experience built for Bangladesh.</strong></p>
-
 <p align="center">
-  <a href="https://shakil-store.onrender.com"><strong>🛍️ Visit Live Store</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/CYBER-SHAKIL/E-commerce"><strong>📦 View Source</strong></a>
-  &nbsp;·&nbsp;
-  <a href="#getting-started"><strong>⚡ Get Started</strong></a>
+  <a href="https://shakil-ecommerce-bd.vercel.app">Live Store</a> ·
+  <a href="https://shakil-ecommerce-bd.vercel.app/admin">Admin Dashboard</a> ·
+  <a href="https://github.com/CYBER-SHAKIL/E-commerce">GitHub Repository</a>
 </p>
 
 <p align="center">
@@ -20,145 +16,217 @@
   <img alt="React" src="https://img.shields.io/badge/React-19-149eca?logo=react" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript" />
   <img alt="Supabase" src="https://img.shields.io/badge/Backend-Supabase-3ecf8e?logo=supabase" />
-  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Styles-Tailwind-06b6d4?logo=tailwindcss" />
+  <img alt="Deployment-Vercel" src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel" />
 </p>
+
+> **Last updated:** 9 December 2026 · 7:18 PM (Asia/Dhaka)
 
 ---
 
-## ✨ About the project
+## 1. Project overview
 
-**SHAKIL STORE** is a Bangladesh-focused online shopping platform built with Next.js, React, TypeScript, Tailwind CSS and Supabase. It provides a responsive storefront and an admin workspace for managing products, inventory, orders and store content.
+SHAKIL STORE is a Bangladesh-focused online shopping project. The customer storefront and admin workspace use Next.js App Router, React, TypeScript, Tailwind CSS and a Supabase PostgreSQL backend.
 
-The project is an evolving ecommerce foundation. Payment, messaging, courier and production operations must be configured and tested with the relevant providers before accepting real customer orders.
+The production site is hosted on Vercel. Product, category, banner, cart, customer, order and payment data are stored in Supabase. Manual bKash/Nagad payments require admin verification; the site does not automatically mark a manually submitted transaction as paid.
 
-## 🚀 Highlights
+**Production readiness:** This project is still being configured and tested. Do not treat the current deployment as fully production-ready until the environment checklist and real checkout/notification tests below are completed.
 
-- **Storefront:** responsive product browsing, category navigation, search, product details, image galleries and related products.
-- **Customer accounts:** email/password authentication and phone OTP interface (SMS provider configuration required).
-- **Shopping cart & checkout:** persistent signed-in cart, server-side order creation, stock reservations, coupon calculation and delivery charges.
-- **Order experience:** order history, order tracking, cash on delivery and manual bKash/Nagad transaction submission.
-- **Admin workspace:** product and image management, stock, categories, orders, payment verification, courier tracking, reviews, coupons, banners and store settings.
-- **Data protection:** Supabase Row Level Security (RLS), account-scoped customer data and protected admin authorization.
-- **SEO foundation:** metadata, sitemap, robots configuration and not-found page.
+## 2. Project links
 
-## 🧰 Tech stack
+| Resource | URL |
+| --- | --- |
+| Customer website | https://shakil-ecommerce-bd.vercel.app |
+| Admin dashboard | https://shakil-ecommerce-bd.vercel.app/admin |
+| Customer login / registration | https://shakil-ecommerce-bd.vercel.app/auth |
+| Order tracking | https://shakil-ecommerce-bd.vercel.app/tracking |
+| GitHub source | https://github.com/CYBER-SHAKIL/E-commerce |
+| Telegram bot | https://t.me/Shakil_Store_Ecomarce_Bot |
+| Vercel project | https://vercel.com/cyber-shakils-projects/shakil-ecommerce-bd |
+| Supabase project | https://supabase.com/dashboard/project/ehqjzirfzbuyevqcecnm |
+
+**Production branch:** `main`  
+**Hosting project:** `shakil-ecommerce-bd`  
+**Primary market:** Bangladesh · **Currency:** BDT (৳)
+
+## 3. Implemented application features
+
+### Customer storefront
+- Responsive homepage with promotional banners and product collections.
+- Products loaded from Supabase, with category filtering and product search.
+- Product details, images, prices, stock status and reviews.
+- Cart quantity controls and stock-aware cart limits.
+- Signed-in customer accounts and saved delivery addresses.
+- Checkout for authenticated customers.
+- Cash on Delivery, plus manual bKash/Nagad payment submission.
+- Manual payment form asks for Transaction ID and the sender phone number's last 3 digits.
+- Order success confirmation with a generated order number.
+- Order history and order tracking pages.
+
+### Admin workspace
+- Admin access is checked against the active record in the Supabase `admins` table.
+- Product creation/editing, image uploads, prices, categories and stock.
+- Order list and order status updates.
+- Manual payment review: transaction ID, sender number suffix, verify as paid or mark failed.
+- Courier and tracking information fields.
+- Customer, review, coupon, banner and store settings sections.
+
+### Database and security
+- Supabase Auth and PostgreSQL.
+- Row Level Security policies on application tables.
+- Server-side order creation through the `place_order_with_payment_details` database function.
+- Stock transition and order status history triggers.
+- Manual payment verification guard.
+- Customer data is scoped by account; admin access is checked separately.
+
+## 4. Payment and delivery configuration
+
+### Manual advance payment
+
+When a customer chooses bKash or Nagad, checkout displays the Send Money number:
+
+`01602892579`
+
+The customer must provide:
+1. Transaction ID.
+2. Last 3 digits of the phone number used to send the money.
+
+The payment stays **Pending Verification** until an admin checks it. This is a manual payment flow, not an automatic merchant API integration.
+
+### Delivery charges
+
+The Admin Settings page currently supports a single default delivery charge. Separate Dhaka and outside-Dhaka rates (Dhaka ৳90 / outside Dhaka ৳120) still need to be implemented and verified before those rates can be promised at checkout.
+
+### Courier
+
+Pathao, Steadfast and RedX are represented in the admin courier workflow for manual booking/tracking. Official courier API credentials and automatic booking are not configured.
+
+## 5. Telegram bot integration
+
+Bot: [@Shakil_Store_Ecomarce_Bot](https://t.me/Shakil_Store_Ecomarce_Bot)
+
+The repository includes:
+- A webhook endpoint at `/api/telegram/webhook`.
+- A protected setup endpoint at `/api/telegram/register`.
+- Admin-only bot access using `TELEGRAM_ADMIN_ID`.
+- Menu views for orders, products, categories, payments, customers, coupons, reviews, banners, delivery, reports and settings.
+- Text commands for updating order status, stock, price, default delivery charge, categories, coupons and payment status.
+
+**Important Telegram status:** The admin command interface is implemented, but automatic new-order notifications must be tested with a valid bot token and server-side Supabase key. The bot token and service-role key are currently empty in the Vercel project environment, so Telegram order delivery is not active until those values are added and the webhook is registered.
+
+After setting the required environment variables and redeploying, register the webhook by sending a POST request to:
+
+`https://shakil-ecommerce-bd.vercel.app/api/telegram/register`
+
+with the header `x-setup-secret: YOUR_TELEGRAM_WEBHOOK_SECRET`. Never put the real secret in source code, README, screenshots or public chat.
+
+## 6. Technology stack
 
 | Layer | Technology |
 | --- | --- |
-| Framework | Next.js App Router 15 |
-| UI | React 19, TypeScript 5 |
+| Framework | Next.js 15 App Router |
+| Frontend | React 19, TypeScript 5 |
 | Styling | Tailwind CSS |
-| Backend & database | Supabase Auth, PostgreSQL, RLS |
-| File storage | Supabase Storage |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| Storage | Supabase Storage |
+| Validation | Zod |
 | Icons | Lucide React |
-| Hosting | Render Node.js Web Service; Vercel Git deployment |
+| Hosting | Vercel |
+| Messaging integration | Telegram Bot API (webhook) |
 
-## 🌐 Live deployment
-
-- **Render:** [https://shakil-store.onrender.com](https://shakil-store.onrender.com)
-- **Vercel:** project is connected to this GitHub repository; a production domain is pending selection and configuration.
-
-> Pushing changes to the connected production branch can trigger Vercel deployments automatically. Render will also update automatically only if its service is configured with this repository and the same production branch.
-
-## ⚙️ Getting started
+## 7. Local development
 
 ### Requirements
-
-- Node.js 20+
+- Node.js 22 (recommended for the current Vercel project)
 - npm
-- A Supabase project
+- Supabase project credentials
 
-### Install and run
+### Install
 
 ```bash
 git clone https://github.com/CYBER-SHAKIL/E-commerce.git
 cd E-commerce
 npm install
 cp .env.example .env.local
+```
+
+Fill in `.env.local` with your own development credentials, then run:
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
 ### Environment variables
 
-Add the following values to `.env.local` and to your hosting provider's environment settings:
+| Variable | Purpose | Exposure |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical production site URL | Public |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Public |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key | Public |
+| `SUPABASE_SERVICE_ROLE_KEY` | Privileged server-side database access for protected server tasks | Secret — server only |
+| `TELEGRAM_BOT_TOKEN` | Telegram Bot API token | Secret — server only |
+| `TELEGRAM_ADMIN_ID` | Telegram administrator chat/user ID | Server configuration |
+| `TELEGRAM_WEBHOOK_SECRET` | Validates Telegram webhook requests and setup requests | Secret — server only |
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+Never prefix a secret with `NEXT_PUBLIC_`. Never commit `.env.local`, service-role keys, bot tokens or webhook secrets.
 
-# Optional server-only secret. Never expose it to the browser or commit it.
-SUPABASE_SERVICE_ROLE_KEY=
-```
+## 8. Supabase notes
 
-Use the Supabase publishable key for browser-side access with RLS. Keep service-role keys, payment credentials and provider secrets server-side only.
+The connected Supabase project is:
 
-### Available scripts
+- Project ref: `ehqjzirfzbuyevqcecnm`
+- URL: `https://ehqjzirfzbuyevqcecnm.supabase.co`
 
-| Command | Purpose |
+The connected database currently contains the application tables and RPC functions used by the website, including `place_order_with_payment_details`, `public_order_tracking` and `submit_product_review`.
+
+**Database migration files are not currently included in this repository.** A fresh Supabase project therefore needs a reviewed schema/policy migration before it can run this application. Do not assume that creating the frontend project alone creates the database structure.
+
+Keep RLS enabled on exposed tables. Do not expose the service-role key in browser code. Review database policies and Supabase security advisories before production use.
+
+## 9. Available scripts
+
+| Command | Description |
 | --- | --- |
-| `npm run dev` | Start the local development server |
+| `npm run dev` | Start local development |
 | `npm run build` | Create a production build |
-| `npm start` | Start the production server |
-| `npm run lint` | Run the TypeScript type check |
+| `npm start` | Run the production server |
+| `npm run lint` | Run TypeScript type checking (`tsc --noEmit`) |
 
-## 🗄️ Database & security foundation
+## 10. Production checklist
 
-The current database foundation includes public tables for profiles, admins, categories, products, product images, addresses, carts, cart items, orders, order items, order status history, payments, deliveries, stock reservations, coupons, coupon redemptions, reviews, wishlists, banners and website settings.
+- [ ] Add a valid `TELEGRAM_BOT_TOKEN` to Vercel Production environment.
+- [ ] Add the correct `SUPABASE_SERVICE_ROLE_KEY` to Vercel Production environment.
+- [ ] Redeploy after adding server secrets.
+- [ ] Register the Telegram webhook and test an admin `/start` command.
+- [ ] Place a test order and confirm the complete order notification arrives in Telegram.
+- [ ] Configure and verify delivery rates: Dhaka ৳90 and outside Dhaka ৳120.
+- [ ] Test checkout for COD, bKash and Nagad with non-real/test transactions.
+- [ ] Confirm manual payments remain Pending Verification until an admin approves them.
+- [ ] Test stock limits, simultaneous orders, cancellations and stock restoration.
+- [ ] Test customer registration, email confirmation, sign-in and order history.
+- [ ] Review RLS, admin authorization, storage permissions and Supabase security issues.
+- [ ] Verify courier workflow and tracking details.
+- [ ] Configure production SMTP, domain, backups, monitoring and legal policies.
+- [ ] Complete end-to-end testing before accepting real customer orders.
 
-- Row Level Security is enabled on the public tables.
-- Customer data is scoped to the authenticated account.
-- Admin authorization is checked against the protected `admins` table.
-- Product image storage supports public reads and admin-only writes.
+## 11. Deployment
 
-Review and test the actual Supabase policies and schema migrations before production use.
+The `main` branch is connected to the Vercel project. A successful push to `main` triggers a production deployment.
 
-## 🛠️ Production setup checklist
+Before release, confirm:
+1. The intended Vercel project is `shakil-ecommerce-bd`.
+2. Production environment variables are set.
+3. The latest deployment reaches **READY**.
+4. The live storefront, admin sign-in, checkout and order flow are tested.
 
-- [ ] Configure Supabase email confirmation and production SMTP.
-- [ ] Configure an SMS provider before enabling phone OTP in production.
-- [ ] Create the store owner's account and grant admin access through a trusted database session.
-- [ ] Set a real delivery charge in the admin workspace.
-- [ ] Add genuine products, categories, prices, inventory and product photos.
-- [ ] Verify the displayed bKash/Nagad payment instructions and merchant details.
-- [ ] Test checkout, order status transitions, stock concurrency, reservation expiry and cancellations.
-- [ ] Review RLS policies, admin authorization and server-side validation.
-- [ ] Configure courier credentials only after obtaining authorized provider access.
-- [ ] Configure domain, SMTP, legal pages, analytics, monitoring and backups.
-- [ ] Complete end-to-end testing before accepting real orders.
+## 12. Project ownership
 
-## 🚢 Deployment
+- **Store:** SHAKIL STORE
+- **GitHub:** [@CYBER-SHAKIL](https://github.com/CYBER-SHAKIL)
+- **Market:** Bangladesh
 
-### Render
+---
 
-For a Node.js Web Service connected to this repository:
-
-- **Build command:** `npm install && npm run build`
-- **Start command:** `npm start`
-- **Runtime:** Node.js 20+
-- **Environment:** set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the Render dashboard.
-
-The existing public Render URL is listed above. Confirm that the active service is the Next.js Node Web Service (not a legacy static preview) before changing production traffic.
-
-### Vercel
-
-The `CYBER-SHAKIL/E-commerce` GitHub repository is already linked to the Vercel project. Configure the correct production branch, environment variables and custom domain in Vercel. Git pushes to the production branch can then publish updates automatically.
-
-## 📁 Project identity
-
-- **Store name:** SHAKIL STORE
-- **Repository:** [CYBER-SHAKIL/E-commerce](https://github.com/CYBER-SHAKIL/E-commerce)
-- **Owner:** [@CYBER-SHAKIL](https://github.com/CYBER-SHAKIL)
-- **Primary market:** Bangladesh
-
-## 🤝 Contributing
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make focused changes and test the build.
-4. Open a pull request with a clear summary.
-
-## 📄 License
-
-No license file is currently declared in this repository. All rights remain with the repository owner unless a license is added.
+© 2026 SHAKIL STORE. All rights reserved.
