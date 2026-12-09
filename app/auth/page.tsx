@@ -20,9 +20,12 @@ export default function Auth(){
   setSuccess(true);setMsg("রেজিস্ট্রেশন সম্পন্ন। Login করার আগে আপনার ইমেইল inbox থেকে verification link-এ click করুন।");
  }else{
   const value=identity.trim();if(!value.includes("@")){setBusy(false);setMsg("Login করার জন্য আপনার রেজিস্টার করা Gmail/ইমেইল লিখুন।");return}
-  const {error}=await sb.auth.signInWithPassword({email:value,password});setBusy(false);
+  const {data,error}=await sb.auth.signInWithPassword({email:value,password});setBusy(false);
   if(error){setMsg(error.message);return}
-  location.href="/account";
+  const {data:admin}=await sb.from("admins").select("is_active").eq("user_id",data.user.id).maybeSingle();
+  const params=new URLSearchParams(location.search),requested=params.get("next")||"/account";
+  const safeNext=requested.startsWith("/")&&!requested.startsWith("//")?requested:"/account";
+  location.href=admin?.is_active?"/admin":safeNext;
  }
  }
  async function forgot(){const value=identity.trim();if(!value.includes("@")){setMsg("Password reset-এর জন্য account email লিখুন।");return}const {error}=await sb.auth.resetPasswordForEmail(value,{redirectTo:location.origin+"/auth"});setMsg(error?error.message:"Password reset link ইমেইলে পাঠানো হয়েছে।")}
