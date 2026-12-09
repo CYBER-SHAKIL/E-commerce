@@ -8,16 +8,16 @@ export default function Auth(){
  const [kind,setKind]=useState<"signin"|"signup">("signin");
  const [identity,setIdentity]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[name,setName]=useState(""),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false),[success,setSuccess]=useState(false);
  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setKind("signup");const initial=params.get("email");if(initial){setIdentity(initial);setEmail(initial)}},[]);
- useEffect(()=>{if(!success)return;const timer=window.setTimeout(()=>{setSuccess(false);setKind("signin");setIdentity(email.trim());setPassword("");setConfirm("");setMsg("এখন আপনার ইমেইল ও নতুন পাসওয়ার্ড দিয়ে Login করুন।");window.history.replaceState(null,"","/auth?mode=signin&email="+encodeURIComponent(email.trim()))},1700);return()=>window.clearTimeout(timer)},[success,email]);
+ 
  async function submit(e:React.FormEvent){e.preventDefault();setMsg("");if(password.length<6){setMsg("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return}if(kind==="signup"&&password!==confirm){setMsg("দুইটি পাসওয়ার্ড মিলছে না।");return}setBusy(true);
  if(kind==="signup"){
   if(!email.trim()){setBusy(false);setMsg("একটি সচল ইমেইল ঠিকানা দিতে হবে।");return}
-  const {data,error}=await sb.auth.signUp({email:email.trim(),password,options:{data:{full_name:name.trim(),phone:phone.trim(),address:address.trim()},emailRedirectTo:location.origin+"/account"}});
+  const {data,error}=await sb.auth.signUp({email:email.trim(),password,options:{data:{full_name:name.trim(),phone:phone.trim(),address:address.trim()},emailRedirectTo:location.origin+"/auth/callback?next=%2Faccount"}});
   setBusy(false);
   if(error){setMsg(error.message);return}
   if(!data.user){setMsg("রেজিস্ট্রেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");return}
   if(data.user.identities?.length===0){setMsg("এই ইমেইল দিয়ে আগে থেকেই account আছে। Login করুন অথবা password reset ব্যবহার করুন।");return}
-  setSuccess(true);
+  setSuccess(true);setMsg("রেজিস্ট্রেশন সম্পন্ন। Login করার আগে আপনার ইমেইল inbox থেকে verification link-এ click করুন।");
  }else{
   const value=identity.trim();if(!value.includes("@")){setBusy(false);setMsg("Login করার জন্য আপনার রেজিস্টার করা Gmail/ইমেইল লিখুন।");return}
   const {error}=await sb.auth.signInWithPassword({email:value,password});setBusy(false);
@@ -42,6 +42,6 @@ export default function Auth(){
  <label className="auth-label">Confirm Password (কনফার্ম পাসওয়ার্ড) *<div className="password-wrap"><input required type={showConfirm?"text":"password"} value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Confirm Password" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(!showConfirm)} aria-label="Toggle confirm password visibility">{showConfirm?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
  <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Register"}</button><div className="auth-divider">Already have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signin");setMsg("")}}>Login</button>
  </form>}{msg&&<p className="auth-message" role="status">{msg}</p>}</section></main>
- {success&&<div className="success-backdrop"><section className="success-card auth-success-card" role="dialog" aria-modal="true" aria-labelledby="register-success-title"><div className="success-icon">✓</div><h2 id="register-success-title">Account Created Successfully!</h2><p>আপনার account তৈরি হয়েছে। এখন Login পেজে নিয়ে যাওয়া হচ্ছে...</p><p className="muted">ইমেইল verification চালু থাকলে আগে inbox থেকে ইমেইল verify করতে হবে।</p></section></div>}
+ {success&&<div className="success-backdrop"><section className="success-card auth-success-card" role="dialog" aria-modal="true" aria-labelledby="register-success-title"><div className="success-icon">✓</div><h2 id="register-success-title">Account Created Successfully!</h2><p>আপনার account তৈরি হয়েছে। Login করার আগে <b>{email}</b> inbox থেকে verification link-এ click করে email verify করুন।</p><p className="muted">Inbox-এ না পেলে Spam/Junk folder-ও দেখুন। Verify করার পর Login করুন।</p><button className="primary" onClick={()=>{setSuccess(false);setKind("signin");setIdentity(email.trim());setPassword("");setConfirm("");window.history.replaceState(null,"","/auth?mode=signin&email="+encodeURIComponent(email.trim()))}}>Go to Login</button></section></div>}
  </>;
 }
