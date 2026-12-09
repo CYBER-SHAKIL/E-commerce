@@ -1031,3 +1031,8 @@ body.category-menu-open{overflow:hidden}
 .category-side-drawer .category-drawer-item{display:flex;justify-content:space-between;width:100%;padding:15px 5px;border:0;border-bottom:1px solid #eee;background:#fff;text-align:left;font-size:14px}
 .category-side-drawer .category-drawer-item.is-selected{color:#df6e2c;font-weight:800;background:#fff7f1}
 @media(max-width:620px){.category-side-drawer{width:84vw!important;max-width:330px!important}}
+
+/* Clear, accessible feedback for an incorrect login password */
+.auth-password-wrong{border-color:#dc2626!important;color:#b91c1c!important;box-shadow:0 0 0 2px rgba(220,38,38,.16),0 0 14px rgba(220,38,38,.22)!important;animation:authWrongPulse .8s ease-in-out 2}
+.auth-password-wrong:focus{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.2),0 0 16px rgba(220,38,38,.25)!important}
+@keyframes authWrongPulse{0%,100%{box-shadow:0 0 0 1px rgba(220,38,38,.12)}50%{box-shadow:0 0 0 4px rgba(220,38,38,.2),0 0 18px rgba(220,38,38,.28)}}
