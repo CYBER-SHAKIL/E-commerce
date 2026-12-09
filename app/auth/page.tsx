@@ -3,6 +3,7 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/client";
 import StoreChrome from "@/components/StoreChrome";
+import {reportWebsiteIssue} from "@/lib/monitoring-client";
 export default function Auth(){
  const sb=createClient();
  const [kind,setKind]=useState<"signin"|"signup">("signin");
@@ -14,21 +15,21 @@ export default function Auth(){
   if(!email.trim()){setBusy(false);setMsg("একটি সচল ইমেইল ঠিকানা দিতে হবে।");return}
   const {data,error}=await sb.auth.signUp({email:email.trim(),password,options:{data:{full_name:name.trim(),phone:phone.trim(),address:address.trim()},emailRedirectTo:location.origin+"/auth/callback?next=%2Faccount"}});
   setBusy(false);
-  if(error){setMsg(error.message);return}
+  if(error){void reportWebsiteIssue({feature:"Account / Register",message:error.message});setMsg(error.message);return}
   if(!data.user){setMsg("রেজিস্ট্রেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");return}
   if(data.user.identities?.length===0){setMsg("এই ইমেইল দিয়ে আগে থেকেই account আছে। Login করুন অথবা password reset ব্যবহার করুন।");return}
   setSuccess(true);setMsg("রেজিস্ট্রেশন সম্পন্ন। Login করার আগে আপনার ইমেইল inbox থেকে verification link-এ click করুন।");
  }else{
   const value=identity.trim();if(!value.includes("@")){setBusy(false);setMsg("Login করার জন্য আপনার রেজিস্টার করা Gmail/ইমেইল লিখুন।");return}
   const {data,error}=await sb.auth.signInWithPassword({email:value,password});setBusy(false);
-  if(error){setMsg(error.message);return}
+  if(error){void reportWebsiteIssue({feature:"Account / Login",message:error.message});setMsg(error.message);return}
   const {data:admin}=await sb.from("admins").select("is_active").eq("user_id",data.user.id).maybeSingle();
   const params=new URLSearchParams(location.search),requested=params.get("next")||"/account";
   const safeNext=requested.startsWith("/")&&!requested.startsWith("//")?requested:"/account";
   location.href=admin?.is_active?"/admin":safeNext;
  }
  }
- async function forgot(){const value=identity.trim();if(!value.includes("@")){setMsg("Password reset-এর জন্য account email লিখুন।");return}const {error}=await sb.auth.resetPasswordForEmail(value,{redirectTo:location.origin+"/auth"});setMsg(error?error.message:"Password reset link ইমেইলে পাঠানো হয়েছে।")}
+ async function forgot(){const value=identity.trim();if(!value.includes("@")){setMsg("Password reset-এর জন্য account email লিখুন।");return}const {error}=await sb.auth.resetPasswordForEmail(value,{redirectTo:location.origin+"/auth"});if(error)void reportWebsiteIssue({feature:"Account / Password Reset",message:error.message});setMsg(error?error.message:"Password reset link ইমেইলে পাঠানো হয়েছে।")}
  return <><StoreChrome/><main className="auth-page"><div className="auth-crumb"><Link href="/">⌂</Link><span>/</span>{kind==="signin"?"Login":"Register"}</div><section className="auth-card"><h1>{kind==="signin"?"Account Login":"Register Account"}</h1>
  {kind==="signin"?<form onSubmit={submit}>
  <label className="auth-label">Email (আপনার ইমেইল)<input required type="email" value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="Email address" autoComplete="username"/></label>
