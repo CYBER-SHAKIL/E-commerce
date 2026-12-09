@@ -14,7 +14,7 @@ export default function StoreChrome({cartCount=0,onCart}:{cartCount?:number;onCa
  <div className="topline">WELCOME TO <b>SHAKIL STORE</b> · Smart Shopping, সারা বাংলাদেশে হোম ডেলিভারি</div>
  <header className="header"><div className="wrap headrow">
  <button type="button" className={"menu-toggle "+(open?"is-open":"")} aria-label={open?"Close menu":"Open categories"} aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span></span><span></span><span></span></button>
- <Link className="logo" href="/">SHAKIL <span>STORE</span></Link>
+ <Link className="logo" href="/" aria-label="SHAKIL STORE home"><img src="/shakil-store-logo.svg" alt="" width="36" height="36"/><span>SHAKIL <em>STORE</em></span></Link>
  <nav className="navlinks"><a href="/#shop">Shop</a><Link href="/tracking">Track Order</Link></nav>
  <div className="search"><form onSubmit={e=>{e.preventDefault();go("/?q="+encodeURIComponent(term)+"#shop")}}><input aria-label="Search products" placeholder="Search products..." value={term} onChange={e=>setTerm(e.target.value)}/></form></div>
  <Link className="headbtn account-headbtn" href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.1 3.1-6.3 7.5-6.3s7 2.2 7.5 6.3"/></svg>Account</Link><button className="primary cart-headbtn" onClick={()=>onCart?onCart():go("/?openCart=1")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>Cart ({cartCount})</button>
