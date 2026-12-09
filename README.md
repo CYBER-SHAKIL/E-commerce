@@ -19,7 +19,7 @@
   <img alt="Deployment-Vercel" src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel" />
 </p>
 
-> **Last updated:** 9 December 2026 · 9:10 PM (Asia/Dhaka)
+> **Last updated:** 9 December 2026 · Security & coupon update
 
 ---
 
@@ -63,7 +63,7 @@ The production site is hosted on Vercel. Product, category, banner, cart, custom
 - Order history and order tracking pages.
 
 ### Admin workspace
-- Admin access is checked against the active record in the Supabase `admins` table.
+- Coupon usage cap can be set to a number, or left blank for unlimited uses. Database checkout validation enforces the same limit atomically.\n- Product deletion removes the catalogue entry permanently while preserving historical order item snapshots (name, quantity and price).\n- If all custom homepage banners are deleted or disabled, the built-in default banner slides appear automatically.\n- Admin access is checked against the active record in the Supabase `admins` table.
 - Product creation/editing, image uploads, prices, categories and stock.
 - Order list and order status updates.
 - Manual payment review: transaction ID, sender number suffix, verify as paid or mark failed.
@@ -71,7 +71,7 @@ The production site is hosted on Vercel. Product, category, banner, cart, custom
 - Customer, review, coupon, banner and store settings sections.
 
 ### Database and security
-- Supabase Auth and PostgreSQL.
+- All 20 public application tables have Row Level Security enabled; customer-owned rows are scoped to the signed-in user and admin writes require an active admin record.\n- Product images are publicly readable but uploads, replacements and deletion require an authenticated active admin.\n- Telegram webhook checks Telegram's secret-token header and the configured admin Telegram ID; the order notification endpoint requires a signed-in user and verifies that the order belongs to that user.\n- Production response headers now include HSTS, frame protection, MIME sniffing protection, strict referrer policy and a restrictive permissions policy.\n- Supabase Auth and PostgreSQL.
 - Row Level Security policies on application tables.
 - Server-side order creation through the `place_order_with_payment_details` database function.
 - Stock transition and order status history triggers.
@@ -94,7 +94,7 @@ The payment stays **Pending Verification** until an admin checks it. This is a m
 
 ### Delivery charges
 
-The Admin Settings page currently supports a single default delivery charge. Separate district-based rates are configured in Supabase and used by the server-side order function: Dhaka ৳90 / outside Dhaka ৳120. Admin can edit both rates in Settings.
+Separate district-based rates are configured in Supabase and used by the server-side order function: Dhaka ৳90 / outside Dhaka ৳120. Admin can edit both rates in Settings.
 
 ### Courier
 
@@ -173,8 +173,9 @@ Open http://localhost:3000.
 
 Never prefix a secret with `NEXT_PUBLIC_`. Never commit `.env.local`, service-role keys, bot tokens or webhook secrets.
 
-## 8. Supabase notes
+## 8. Security review — 9 December 2026
 
+- Supabase's security checks report no critical security issue. They currently report one warning: leaked-password protection is disabled in Supabase Auth. Enable it in Supabase Dashboard → Authentication → Settings → Password Security. This dashboard-only setting was not changed by this repository update.\n- RLS is enabled on all 20 public tables. The `orders`, `payments`, `addresses`, `profiles`, `cart_items`, and order-history policies restrict customer access to their own records; admin operations use `private.is_admin()`.\n- The public tracking RPC returns only order status, total and courier tracking fields after matching both order number and phone. It is still a public endpoint and should be monitored for automated guessing; no dedicated rate limiter is currently configured.\n- The repository has no committed npm lockfile. Next.js and React are pinned to patched versions in `package.json`, but a lockfile and a full `npm audit` should be added/run in CI before calling the dependency supply chain fully verified.\n- GitHub code search found no obvious token-like strings or `SUPABASE_SERVICE_ROLE_KEY` usage committed in the searched source results. This is not a substitute for GitHub secret scanning or a complete secret scan of every historical commit.\n- This was a source/configuration and Supabase policy review, not a penetration test. No security guarantee can be made.\n\n## 9. Supabase notes\n
 The connected Supabase project is:
 
 - Project ref: `ehqjzirfzbuyevqcecnm`
