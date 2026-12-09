@@ -969,3 +969,15 @@ body.category-menu-open{overflow:hidden}
 .category-side-backdrop{justify-content:flex-end!important}
 .category-side-drawer{width:min(330px,84vw)!important;max-width:84vw!important;border-radius:16px 0 0 16px!important;margin:0!important;height:100%!important;max-height:100%!important}
 @media(max-width:620px){.admin-nav-backdrop{justify-content:flex-end}.admin-side-menu{width:84vw;max-width:330px}.account-order-stats{gap:7px}.account-order-stats>div{padding:11px}.account-order-stats b{font-size:21px}.account-history-row small{font-size:10px}.tracking-page{padding-top:24px}.tracking-card{padding:16px}.category-side-drawer{width:84vw!important;max-width:84vw!important}}
+
+/* Admin dashboard visual refresh */
+.admin-dashboard h1{font-size:clamp(27px,4vw,38px);letter-spacing:-1.2px;color:#202226}
+.admin-dashboard>.grid>.panel{border:1px solid #eceef0;border-radius:16px;padding:18px;background:linear-gradient(145deg,#fff,#fafafa);box-shadow:0 7px 24px rgba(20,24,30,.045)}
+.admin-dashboard>.grid>.panel>b{font-size:28px;color:#202226}
+.admin-dashboard .panel{border:1px solid #eceef0;border-radius:15px;background:#fff}
+.admin-dashboard .field{font-size:12px;font-weight:750;color:#525963}
+.admin-dashboard input,.admin-dashboard select,.admin-dashboard textarea{border:1px solid #e3e6e9;border-radius:10px;padding:12px;background:#fff;min-height:43px}
+.admin-dashboard .primary{border-radius:10px;font-weight:800}
+.admin-dashboard .smallbtn{border-radius:9px}
+.admin-dashboard .status-badge{text-transform:capitalize}
+@media(max-width:620px){.admin-dashboard{padding-top:18px!important}.admin-dashboard>.row{align-items:flex-start}.admin-dashboard>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-dashboard>.grid>.panel{padding:13px}.admin-dashboard>.grid>.panel>b{font-size:23px}.admin-dashboard .panel{padding:14px!important}}
