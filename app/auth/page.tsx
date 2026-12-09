@@ -111,3 +111,38 @@ export default function Auth(){
   window.history.replaceState(null,"","/auth?identifier="+encodeURIComponent(resetIdentity));
   setMsg("Password সফলভাবে পরিবর্তন হয়েছে। নতুন Password দিয়ে Login করুন।");
  }
+
+ return <><StoreChrome/><main className="auth-page"><div className="auth-crumb"><Link href="/">⌂</Link><span>/</span>{resetMode?"Reset Password":otpStep?"Phone Verification":kind==="signin"?"Login":"Register"}</div><section className="auth-card"><h1>{resetMode?"Reset Password":otpStep?"Verify Phone Number":kind==="signin"?"Account Login":"Register Account"}</h1>
+ {resetMode?(resetStep==="identity"?<form onSubmit={sendResetOtp}>
+ <label className="auth-label">Account Email অথবা Phone Number<input required value={resetIdentity} onChange={e=>setResetIdentity(e.target.value)} placeholder="Email / 01XXXXXXXXX"/></label>
+ <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Send OTP"}</button>
+ <button type="button" className="auth-outline" onClick={()=>{setResetMode(false);setMsg("")}}>Back to Login</button>
+ </form>:resetStep==="otp"?<form onSubmit={verifyResetOtp}>
+ <label className="auth-label">৬ সংখ্যার OTP<input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="Enter OTP"/></label>
+ <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Verify OTP"}</button>
+ <button type="button" className="auth-outline" onClick={()=>setResetStep("identity")}>Change Email / Phone</button>
+ </form>:<form onSubmit={saveNewPassword}>
+ <label className="auth-label">New Password<input required minLength={6} type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 6 characters"/></label>
+ <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Update Password"}</button>
+ </form>):otpStep?<form onSubmit={verifyPhone}>
+ <p className="auth-message">আমরা {pendingPhone} নম্বরে ৬ সংখ্যার OTP পাঠিয়েছি। SMS থেকে কোডটি লিখুন।</p>
+ <label className="auth-label">SMS Verification Code<input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="৬ সংখ্যার OTP"/></label>
+ <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Verify & Continue"}</button>
+ <button type="button" className="auth-outline" disabled={busy} onClick={resendOtp}>Resend OTP</button>
+ </form>:kind==="signin"?<form onSubmit={submit}>
+ <label className="auth-label">Phone Number<input required type="text" value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="01XXXXXXXXX" autoComplete="username"/></label>
+ <div className="auth-label-row"><label>Password (পাসওয়ার্ড)</label></div>
+ <div className="password-wrap"><input className={"auth-input"+(passwordWrong?" auth-password-wrong":"")} required type={showPassword?"text":"password"} value={password} onChange={e=>{setPassword(e.target.value);setPasswordWrong(false)}} placeholder="Password" autoComplete="current-password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div>
+ <div className="forgot-row"><button type="button" className="auth-link" onClick={forgot}>Forgotten Password?</button></div>
+ <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Login"}</button>
+ <div className="auth-divider">Don't have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signup");setMsg("")}}>Create Your Account</button>
+ </form>:<form onSubmit={submit}>
+ <label className="auth-label">Name (আপনার নাম) *<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Name" autoComplete="name"/></label>
+ <label className="auth-label">Phone Number (ফোন নম্বর) *<input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="01XXXXXXXXX" autoComplete="tel"/></label>
+ <label className="auth-label">Email (ঐচ্ছিক)<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address (optional)" autoComplete="email"/></label>
+ <label className="auth-label">Address (আপনার ঠিকানা) *<textarea required value={address} onChange={e=>setAddress(e.target.value)} placeholder="Address"/></label>
+ <label className="auth-label">Password (পাসওয়ার্ড) *<div className="password-wrap"><input required minLength={6} type={showRegisterPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Min 6 characters" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowRegisterPassword(!showRegisterPassword)} aria-label="Toggle password visibility">{showRegisterPassword?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
+ <label className="auth-label">Confirm Password (কনফার্ম পাসওয়ার্ড) *<div className="password-wrap"><input required type={showConfirm?"text":"password"} value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Confirm Password" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(!showConfirm)} aria-label="Toggle confirm password visibility">{showConfirm?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
+ <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Register"}</button><div className="auth-divider">Already have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signin");setMsg("")}}>Login</button>
+ </form>}{msg&&<p className="auth-message" role="status">{msg}</p>}</section></main></>;
+}
