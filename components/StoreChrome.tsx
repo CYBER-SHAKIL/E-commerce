@@ -3,12 +3,14 @@ import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
-type Category={id:string;name:string;slug:string};
+type Category={id:string;name:string;slug:string;sort_order?:number};
+const categoryPriority=(c:Category)=>{const key=String(c.slug||c.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");return key==="gadgets"||key==="gadget"?0:key==="fashion"||key==="clothing"||key==="apparel"?1:key==="lifestyle"||key==="accessories"||key==="home-living"||key==="home-and-living"?2:3};
+const sortCategories=(items:Category[])=>[...items].sort((a,b)=>categoryPriority(a)-categoryPriority(b)||(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
 export default function StoreChrome({cartCount=0,onCart}:{cartCount?:number;onCart?:()=>void}){
  const [open,setOpen]=useState(false),[search,setSearch]=useState(false),[term,setTerm]=useState(""),[cats,setCats]=useState<Category[]>([]),[activeNav,setActiveNav]=useState("home"),[activeCategory,setActiveCategory]=useState("all");
  const path=usePathname(),router=useRouter();
  useEffect(()=>{if(path==="/account"||path==="/auth")setActiveNav("account");else if(path==="/")setActiveNav(window.location.hash==="#shop"||window.location.hash==="#offers"?"offers":"home");else setActiveNav("");if(path==="/"){const selected=new URLSearchParams(window.location.search).get("category");setActiveCategory(selected||"all")}},[path]);
- useEffect(()=>{createClient().from("categories").select("id,name,slug").eq("is_active",true).order("sort_order").then(({data})=>setCats((data||[]) as Category[]))},[]);
+ useEffect(()=>{createClient().from("categories").select("id,name,slug").eq("is_active",true).order("sort_order").then(({data})=>setCats(sortCategories((data||[]) as Category[])))},[]);
  useEffect(()=>{const sync=(event:Event)=>{const key=String((event as CustomEvent).detail||"all");const found=cats.find(c=>c.id===key||c.slug===key);setActiveCategory(found?.slug||found?.id||"all")};window.addEventListener("store:select-category",sync);return()=>window.removeEventListener("store:select-category",sync)},[cats]);
  useEffect(()=>{document.body.classList.toggle("category-menu-open",open);return()=>document.body.classList.remove("category-menu-open")},[open]);
  const menuCats=useMemo(()=>cats.map(category=>({group:category.name,category})),[cats]);
