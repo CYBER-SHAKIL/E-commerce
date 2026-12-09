@@ -7,7 +7,7 @@ type Category={id:string;name:string;slug:string};
 export default function StoreChrome({cartCount=0,onCart}:{cartCount?:number;onCart?:()=>void}){
  const [open,setOpen]=useState(false),[search,setSearch]=useState(false),[term,setTerm]=useState(""),[cats,setCats]=useState<Category[]>([]),[activeNav,setActiveNav]=useState("home"),[activeCategory,setActiveCategory]=useState("all");
  const path=usePathname(),router=useRouter();
- useEffect(()=>{if(path==="/account"||path==="/auth")setActiveNav("account");else if(path==="/")setActiveNav(window.location.hash==="#shop"||window.location.hash==="#offers"?"offers":"home");else setActiveNav("");},[path]);
+ useEffect(()=>{if(path==="/account"||path==="/auth")setActiveNav("account");else if(path==="/")setActiveNav(window.location.hash==="#shop"||window.location.hash==="#offers"?"offers":"home");else setActiveNav("");if(path==="/"){const selected=new URLSearchParams(window.location.search).get("category");setActiveCategory(selected||"all")}},[path]);
  useEffect(()=>{createClient().from("categories").select("id,name,slug").eq("is_active",true).order("sort_order").then(({data})=>setCats((data||[]) as Category[]))},[]);
  useEffect(()=>{document.body.classList.toggle("category-menu-open",open);return()=>document.body.classList.remove("category-menu-open")},[open]);
  const menuCats=useMemo(()=>cats.map(category=>({group:category.name,category})),[cats]);
