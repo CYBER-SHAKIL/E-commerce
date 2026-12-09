@@ -932,3 +932,40 @@ body.category-menu-open{overflow:hidden}
 .category-side-drawer .category-drawer-item{min-height:54px;padding:15px 4px;font-weight:650}
 .category-side-drawer .category-drawer-item.is-selected{color:var(--brand);font-weight:800}
 @keyframes categorySideIn{from{transform:translateX(28px);opacity:.7}to{transform:translateX(0);opacity:1}}
+
+/* Premium admin workspace, status labels and responsive right-side menus */
+.admin-nav-wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 22px}
+.admin-nav-trigger{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:12px;background:#202226;color:#fff;padding:12px 17px;font-weight:750;cursor:pointer}
+.admin-live-indicator{font-size:12px;font-weight:700;color:#27834a}
+.admin-nav-backdrop{position:fixed;inset:0;z-index:300;background:rgba(16,20,25,.48);display:flex;justify-content:flex-end;align-items:stretch}
+.admin-side-menu{width:min(330px,84vw);height:100%;overflow:auto;background:#fff;padding:22px 17px;box-shadow:-18px 0 45px rgba(0,0,0,.18);animation:adminMenuIn .24s ease-out}
+.admin-side-head{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 18px;border-bottom:1px solid #eceef0;margin-bottom:12px}
+.admin-side-head small{color:#f07832;font-weight:850;letter-spacing:1.4px}
+.admin-side-head h2{margin:5px 0 0;font-size:22px;color:#202226}
+.admin-side-head>button{width:36px;height:36px;border:0;border-radius:50%;background:#f2f3f5;font-size:24px}
+.admin-side-link{display:flex;align-items:center;gap:13px;width:100%;padding:13px 12px;border:0;border-radius:10px;background:transparent;color:#343840;text-align:left;font-size:14px;font-weight:650;margin:3px 0}
+.admin-side-link>span{width:25px;color:#f07832;font-size:17px;text-align:center}
+.admin-side-link>b{margin-left:auto;color:#a0a5ab;font-size:19px}
+.admin-side-link.active{background:#fff1e8;color:#d96320}
+.admin-settings-card{max-width:700px}
+.status-badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;text-transform:capitalize;background:#edf0f2;color:#535b65}
+.status-new,.status-confirmed,.status-processing,.status-ready_to_ship,.status-shipped,.status-delivered{background:#e8f6ed;color:#21834a}
+.status-cancelled,.status-returned{background:#fff0f0;color:#c73535}
+.account-order-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 26px}
+.account-order-stats>div{display:flex;flex-direction:column;gap:5px;padding:15px;border:1px solid #eceef0;border-radius:14px;background:#fff}
+.account-order-stats b{font-size:24px;color:#202226}.account-order-stats span{font-size:12px;color:#777f88}
+.account-history{border-top:1px solid #eceef0;margin:14px 0;padding-top:12px}
+.account-history-row{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13px}
+.account-history-row small{margin-left:auto;color:#818791;font-size:11px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#27834a}
+.status-dot-cancelled,.status-dot-returned{background:#d33}
+.tracking-page{max-width:720px;padding-top:35px;padding-bottom:60px}
+.tracking-heading{margin:18px 0}
+.tracking-heading h1{margin:6px 0;font-size:clamp(26px,4vw,36px)}
+.tracking-card{padding:22px;border:1px solid #eceef0;border-radius:18px;box-shadow:0 8px 30px rgba(22,26,31,.04)}
+.tracking-result{margin-top:20px;padding-top:17px;border-top:1px solid #eceef0}
+.tracking-result h2{font-size:19px}
+@keyframes adminMenuIn{from{transform:translateX(30px);opacity:.6}to{transform:translateX(0);opacity:1}}
+.category-side-backdrop{justify-content:flex-end!important}
+.category-side-drawer{width:min(330px,84vw)!important;max-width:84vw!important;border-radius:16px 0 0 16px!important;margin:0!important;height:100%!important;max-height:100%!important}
+@media(max-width:620px){.admin-nav-backdrop{justify-content:flex-end}.admin-side-menu{width:84vw;max-width:330px}.account-order-stats{gap:7px}.account-order-stats>div{padding:11px}.account-order-stats b{font-size:21px}.account-history-row small{font-size:10px}.tracking-page{padding-top:24px}.tracking-card{padding:16px}.category-side-drawer{width:84vw!important;max-width:84vw!important}}
