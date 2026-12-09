@@ -25,9 +25,6 @@ export const metadata: Metadata = {
     "lifestyle products Bangladesh",
     "home delivery Bangladesh",
   ],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_BD",
