@@ -4,14 +4,13 @@ import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
 type Category={id:string;name:string;slug:string};
-const categoryGroup=(c:Category)=>{const value=(c.slug||c.name||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");if(["gadget","gadgets","electronics","electronic"].includes(value))return "Gadgets";if(["fashion","clothing","apparel"].includes(value))return "Fashion";if(["lifestyle","life-style","accessories","home-living","home-and-living","everyday-essentials","beauty"].includes(value))return "Lifestyle";return null};
 export default function StoreChrome({cartCount=0,onCart}:{cartCount?:number;onCart?:()=>void}){
  const [open,setOpen]=useState(false),[search,setSearch]=useState(false),[term,setTerm]=useState(""),[cats,setCats]=useState<Category[]>([]),[activeNav,setActiveNav]=useState("home"),[activeCategory,setActiveCategory]=useState("all");
  const path=usePathname(),router=useRouter();
  useEffect(()=>{if(path==="/account"||path==="/auth")setActiveNav("account");else if(path==="/")setActiveNav(window.location.hash==="#shop"||window.location.hash==="#offers"?"offers":"home");else setActiveNav("");},[path]);
  useEffect(()=>{createClient().from("categories").select("id,name,slug").eq("is_active",true).order("sort_order").then(({data})=>setCats((data||[]) as Category[]))},[]);
  useEffect(()=>{document.body.classList.toggle("category-menu-open",open);return()=>document.body.classList.remove("category-menu-open")},[open]);
- const menuCats=useMemo(()=>{const chosen=new Map<string,Category>();for(const c of cats){const group=categoryGroup(c);if(group&&!chosen.has(group))chosen.set(group,c)}return ["Gadgets","Fashion","Lifestyle"].flatMap(group=>chosen.has(group)?[{group,category:chosen.get(group)!}]:[])},[cats]);
+ const menuCats=useMemo(()=>cats.map(category=>({group:category.name,category})),[cats]);
  const go=(href:string)=>{setOpen(false);router.push(href)};
  const chooseCategory=(key:string,href:string)=>{setActiveCategory(key);setOpen(false);router.push(href)};
  return <>
