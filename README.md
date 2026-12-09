@@ -19,7 +19,7 @@
   <img alt="Deployment-Vercel" src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel" />
 </p>
 
-> **Last updated:** 9 December 2026 · 7:18 PM (Asia/Dhaka)
+> **Last updated:** 9 December 2026 · 9:10 PM (Asia/Dhaka)
 
 ---
 
@@ -94,7 +94,7 @@ The payment stays **Pending Verification** until an admin checks it. This is a m
 
 ### Delivery charges
 
-The Admin Settings page currently supports a single default delivery charge. Separate Dhaka and outside-Dhaka rates (Dhaka ৳90 / outside Dhaka ৳120) still need to be implemented and verified before those rates can be promised at checkout.
+The Admin Settings page currently supports a single default delivery charge. Separate district-based rates are configured in Supabase and used by the server-side order function: Dhaka ৳90 / outside Dhaka ৳120. Admin can edit both rates in Settings.
 
 ### Courier
 
