@@ -16,6 +16,7 @@ export default function Auth(){
   setBusy(false);
   if(error){setMsg(error.message);return}
   if(!data.user){setMsg("রেজিস্ট্রেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");return}
+  if(data.user.identities?.length===0){setMsg("এই ইমেইল দিয়ে আগে থেকেই account আছে। Login করুন অথবা password reset ব্যবহার করুন।");return}
   setSuccess(true);
  }else{
   const value=identity.trim();if(!value.includes("@")){setBusy(false);setMsg("Login করার জন্য আপনার রেজিস্টার করা Gmail/ইমেইল লিখুন।");return}
