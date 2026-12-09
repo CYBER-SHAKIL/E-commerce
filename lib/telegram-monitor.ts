@@ -14,11 +14,11 @@ const WINDOW_MS = 5 * 60 * 1000;
 
 function clean(value: unknown, max = 500): string {
   return String(value ?? "")
-    .replace(/https?:\\/\\/[^\\s]+/gi, "[লিংক গোপন]")
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[ইমেইল গোপন]")
-    .replace(/\\b(?:Bearer|Basic)\\s+\\S+/gi, "[গোপন তথ্য]")
-    .replace(/(?:password|token|secret|authorization)\\s*[:=]\\s*[^\\s,;]+/gi, "[গোপন তথ্য]")
-    .replace(/[\\r\\n\\t]+/g, " ")
+    .replace(/https?:\/\/[^\s]+/gi, "[লিংক গোপন]")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[ইমেইল গোপন]")
+    .replace(/\b(?:Bearer|Basic)\s+\S+/gi, "[গোপন তথ্য]")
+    .replace(/(?:password|token|secret|authorization)\s*[:=]\s*[^\s,;]+/gi, "[গোপন তথ্য]")
+    .replace(/[\r\n\t]+/g, " ")
     .slice(0, max);
 }
 
@@ -44,7 +44,6 @@ function explainError(message: string): string {
   if (value.includes("timeout") || value.includes("timed out")) return "নির্ধারিত সময়ের মধ্যে সার্ভিস থেকে উত্তর পাওয়া যায়নি। সার্ভার বা ডেটাবেজ ধীর/অপ্রাপ্য হতে পারে।";
   if (value.includes("permission") || value.includes("row-level security") || value.includes("rls")) return "ডেটাবেজে প্রয়োজনীয় অনুমতি পাওয়া যায়নি। Supabase-এর Access Policy ও ব্যবহারকারীর অনুমতি পরীক্ষা করা প্রয়োজন।";
   if (value.includes("relation") && value.includes("does not exist")) return "ডেটাবেজে প্রয়োজনীয় Table পাওয়া যাচ্ছে না। Database schema বা migration পরীক্ষা করা প্রয়োজন।";
-  if (value.includes("invalid login credentials")) return "দেওয়া Login তথ্য সঠিক নয়। এটি সাধারণত গ্রাহকের ভুল ইমেইল/পাসওয়ার্ড; একে ওয়েবসাইটের সার্ভার ত্রুটি হিসেবে গণ্য করা হবে না।";
   return "সিস্টেম একটি ত্রুটি জানিয়েছে: " + clean(message, 260);
 }
 
@@ -109,7 +108,7 @@ export async function sendWebsiteAlert(input: MonitorContext): Promise<void> {
     "",
     "ℹ️ একই ধরনের পুনরাবৃত্ত Alert ৫ মিনিটের মধ্যে একত্র করা হয়।",
     "Shakil Store — স্বয়ংক্রিয় ওয়েবসাইট পর্যবেক্ষণ ব্যবস্থা",
-  ].filter(Boolean).join("\\n");
+  ].filter(Boolean).join("\n");
 
   try {
     const response = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
