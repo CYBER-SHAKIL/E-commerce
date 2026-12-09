@@ -5,27 +5,42 @@ import {createClient} from "@/lib/supabase/client";
 import StoreChrome from "@/components/StoreChrome";
 export default function Auth(){
  const sb=createClient();
- const [kind,setKind]=useState<"signin"|"signup">("signin"); const [menuOpen,setMenuOpen]=useState(false); const [categories,setCategories]=useState<any[]>([]); useEffect(()=>{sb.from("categories").select("id,name").eq("is_active",true).order("sort_order").then(({data})=>setCategories(data||[]))},[]);
- const [identity,setIdentity]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[name,setName]=useState(""),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
- async function submit(e:React.FormEvent){e.preventDefault();setMsg("");if(password.length<6){setMsg("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return}if(kind==="signup"&&password!==confirm){setMsg("দুইটি পাসওয়ার্ড মিলছে না।");return}setBusy(true);let error:any=null;
- if(kind==="signup"){const isEmail=email.trim().length>0;const payload:any={password,options:{data:{full_name:name,phone:phone,address}}};if(isEmail){payload.email=email.trim();payload.options.emailRedirectTo=location.origin+"/account"}else payload.phone=phone.trim();const r=await sb.auth.signUp(payload);error=r.error;if(!error)setMsg(isEmail?"রেজিস্ট্রেশন হয়েছে। ইমেইল যাচাই করে লগইন করুন।":"রেজিস্ট্রেশন অনুরোধ গ্রহণ করা হয়েছে। ফোন OTP provider configure না থাকলে ফোন signup সম্পন্ন হবে না।")}
- else{const value=identity.trim();const isEmail=value.includes("@");const r=await sb.auth.signInWithPassword(isEmail?{email:value,password}:{phone:value,password});error=r.error;if(!error)location.href="/account"}setBusy(false);if(error)setMsg(error.message)}
+ const [kind,setKind]=useState<"signin"|"signup">("signin");
+ const [identity,setIdentity]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[name,setName]=useState(""),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[showPassword,setShowPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false),[success,setSuccess]=useState(false);
+ useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setKind("signup");const initial=params.get("email");if(initial){setIdentity(initial);setEmail(initial)}},[]);
+ useEffect(()=>{if(!success)return;const timer=window.setTimeout(()=>{setSuccess(false);setKind("signin");setIdentity(email.trim());setPassword("");setConfirm("");setMsg("এখন আপনার ইমেইল ও নতুন পাসওয়ার্ড দিয়ে Login করুন।");window.history.replaceState(null,"","/auth?mode=signin&email="+encodeURIComponent(email.trim()))},1700);return()=>window.clearTimeout(timer)},[success,email]);
+ async function submit(e:React.FormEvent){e.preventDefault();setMsg("");if(password.length<6){setMsg("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");return}if(kind==="signup"&&password!==confirm){setMsg("দুইটি পাসওয়ার্ড মিলছে না।");return}setBusy(true);
+ if(kind==="signup"){
+  if(!email.trim()){setBusy(false);setMsg("একটি সচল ইমেইল ঠিকানা দিতে হবে।");return}
+  const {data,error}=await sb.auth.signUp({email:email.trim(),password,options:{data:{full_name:name.trim(),phone:phone.trim(),address:address.trim()},emailRedirectTo:location.origin+"/account"}});
+  setBusy(false);
+  if(error){setMsg(error.message);return}
+  if(!data.user){setMsg("রেজিস্ট্রেশন সম্পন্ন হয়নি। আবার চেষ্টা করুন।");return}
+  setSuccess(true);
+ }else{
+  const value=identity.trim();if(!value.includes("@")){setBusy(false);setMsg("Login করার জন্য আপনার রেজিস্টার করা Gmail/ইমেইল লিখুন।");return}
+  const {error}=await sb.auth.signInWithPassword({email:value,password});setBusy(false);
+  if(error){setMsg(error.message);return}
+  location.href="/account";
+ }
+ }
  async function forgot(){const value=identity.trim();if(!value.includes("@")){setMsg("Password reset-এর জন্য account email লিখুন।");return}const {error}=await sb.auth.resetPasswordForEmail(value,{redirectTo:location.origin+"/auth"});setMsg(error?error.message:"Password reset link ইমেইলে পাঠানো হয়েছে।")}
  return <><StoreChrome/><main className="auth-page"><div className="auth-crumb"><Link href="/">⌂</Link><span>/</span>{kind==="signin"?"Login":"Register"}</div><section className="auth-card"><h1>{kind==="signin"?"Account Login":"Register Account"}</h1>
  {kind==="signin"?<form onSubmit={submit}>
- <label className="auth-label">Email / Phone (আপনার ফোন নম্বর / ইমেইল)<input required value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="Email / Phone" autoComplete="username"/></label>
+ <label className="auth-label">Email (আপনার ইমেইল)<input required type="email" value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="Email address" autoComplete="username"/></label>
  <div className="auth-label-row"><label>Password (পাসওয়ার্ড)</label></div><div className="password-wrap"><input className="auth-input" required type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" autoComplete="current-password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div>
  <div className="forgot-row"><button type="button" className="auth-link" onClick={forgot}>Forgotten Password?</button></div>
  <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Login"}</button>
  <div className="auth-divider">Don't have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signup");setMsg("")}}>Create Your Account</button>
  </form>:<form onSubmit={submit}>
  <label className="auth-label">Name (আপনার নাম) *<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Name" autoComplete="name"/></label>
- <label className="auth-label">Email (আপনার ইমেইল)<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" autoComplete="email"/></label>
+ <label className="auth-label">Email (আপনার ইমেইল) *<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" autoComplete="email"/></label>
  <label className="auth-label">Phone (আপনার ফোন নম্বর) *<input required value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+8801XXXXXXXXX" autoComplete="tel"/></label>
  <label className="auth-label">Address (আপনার ঠিকানা) *<textarea required value={address} onChange={e=>setAddress(e.target.value)} placeholder="Address"/></label>
- <label className="auth-label">Password (পাসওয়ার্ড) *<div className="password-wrap"><input required minLength={6} type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Min 6 characters" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(!showPassword)} aria-label="Toggle password visibility">{showPassword?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
+ <label className="auth-label">Password (পাসওয়ার্ড) *<div className="password-wrap"><input required minLength={6} type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Min 6 characters" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(!showPassword)} aria-label="Toggle password visibility">{showPassword?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
  <label className="auth-label">Confirm Password (কনফার্ম পাসওয়ার্ড) *<div className="password-wrap"><input required type={showConfirm?"text":"password"} value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Confirm Password" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(!showConfirm)} aria-label="Toggle confirm password visibility">{showConfirm?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
  <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Register"}</button><div className="auth-divider">Already have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signin");setMsg("")}}>Login</button>
  </form>}{msg&&<p className="auth-message" role="status">{msg}</p>}</section></main>
+ {success&&<div className="success-backdrop"><section className="success-card auth-success-card" role="dialog" aria-modal="true" aria-labelledby="register-success-title"><div className="success-icon">✓</div><h2 id="register-success-title">Account Created Successfully!</h2><p>আপনার account তৈরি হয়েছে। এখন Login পেজে নিয়ে যাওয়া হচ্ছে...</p><p className="muted">ইমেইল verification চালু থাকলে আগে inbox থেকে ইমেইল verify করতে হবে।</p></section></div>}
  </>;
 }
