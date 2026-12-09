@@ -925,3 +925,10 @@ body.category-menu-open{overflow:hidden}
  .category-menu{max-height:calc(100dvh - 190px)}
  .auth-page{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
 }
+
+/* Three-line category menu matches the cart/order side drawer */
+.category-side-backdrop{z-index:140!important;inset:0!important;display:flex!important;align-items:stretch!important;justify-content:flex-end!important;padding:0!important;background:rgba(16,21,26,.62)!important;backdrop-filter:blur(2px)}
+.category-side-drawer{width:min(390px,100%)!important;max-width:100%!important;height:100%!important;max-height:100%!important;border-radius:0!important;padding:22px!important;overflow-y:auto!important;animation:categorySideIn .26s cubic-bezier(.2,.8,.2,1)!important}
+.category-side-drawer .category-drawer-item{min-height:54px;padding:15px 4px;font-weight:650}
+.category-side-drawer .category-drawer-item.is-selected{color:var(--brand);font-weight:800}
+@keyframes categorySideIn{from{transform:translateX(28px);opacity:.7}to{transform:translateX(0);opacity:1}}
