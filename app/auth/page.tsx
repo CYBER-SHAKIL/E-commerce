@@ -16,7 +16,7 @@ function isValidPhone(value:string){return /^\+[1-9]\d{7,14}$/.test(value)}
 export default function Auth(){
  const sb=createClient();
  const [kind,setKind]=useState<"signin"|"signup">("signin");
- const [identity,setIdentity]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[name,setName]=useState(""),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[otp,setOtp]=useState(""),[pendingPhone,setPendingPhone]=useState(""),[otpStep,setOtpStep]=useState(false),[showPassword,setShowPassword]=useState(false),[showRegisterPassword,setShowRegisterPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
+ const [identity,setIdentity]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[name,setName]=useState(""),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[otp,setOtp]=useState(""),[pendingPhone,setPendingPhone]=useState(""),[otpStep,setOtpStep]=useState(false),[resetMode,setResetMode]=useState(false),[resetStep,setResetStep]=useState<"identity"|"otp"|"password">("identity"),[resetIdentity,setResetIdentity]=useState(""),[newPassword,setNewPassword]=useState(""),[passwordWrong,setPasswordWrong]=useState(false),[showPassword,setShowPassword]=useState(false),[showRegisterPassword,setShowRegisterPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setKind("signup");const initial=params.get("identifier")||params.get("email");if(initial)setIdentity(initial)},[]);
  async function submit(e:React.FormEvent){
   e.preventDefault();setMsg("");
@@ -49,7 +49,7 @@ export default function Auth(){
    const credentials=value.includes("@")?{email:value,password}:{phone:normalizedPhone,password};
    const {data,error}=await sb.auth.signInWithPassword(credentials);
    setBusy(false);
-   if(error){void reportWebsiteIssue({feature:"Account / Login",message:error.message});setMsg(error.message);return}
+   if(error){const invalid=/invalid login credentials|invalid email or password/i.test(error.message);setPasswordWrong(invalid);void reportWebsiteIssue({feature:"Account / Login",message:error.message});setMsg(invalid?"Password ভুল হয়েছে। আবার চেষ্টা করুন।":error.message);return} setPasswordWrong(false);
    const {data:admin}=await sb.from("admins").select("is_active").eq("user_id",data.user.id).maybeSingle();
    const params=new URLSearchParams(location.search),requested=params.get("next")||"/account";
    const safeNext=requested.startsWith("/")&&!requested.startsWith("//")?requested:"/account";
@@ -77,31 +77,37 @@ export default function Auth(){
   setMsg("নতুন OTP SMS পাঠানো হয়েছে।");
  }
  async function forgot(){
-  const value=identity.trim();
-  if(!value.includes("@")){setMsg("Phone-only account-এর Password reset এখন Support করে না। প্রয়োজনে Support-এর সঙ্গে যোগাযোগ করুন।");return}
-  const {error}=await sb.auth.resetPasswordForEmail(value,{redirectTo:location.origin+"/auth"});
-  if(error)void reportWebsiteIssue({feature:"Account / Password Reset",message:error.message});
-  setMsg(error?error.message:"Password reset link ইমেইলে পাঠানো হয়েছে।");
+  setResetIdentity(identity.trim());setResetMode(true);setResetStep("identity");setOtp("");setNewPassword("");setMsg("");
  }
- return <><StoreChrome/><main className="auth-page"><div className="auth-crumb"><Link href="/">⌂</Link><span>/</span>{otpStep?"Phone Verification":kind==="signin"?"Login":"Register"}</div><section className="auth-card"><h1>{otpStep?"Verify Phone Number":kind==="signin"?"Account Login":"Register Account"}</h1>
- {otpStep?<form onSubmit={verifyPhone}>
- <p className="auth-message">আমরা {pendingPhone} নম্বরে ৬ সংখ্যার OTP পাঠিয়েছি। SMS থেকে কোডটি লিখুন।</p>
- <label className="auth-label">SMS Verification Code<input required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} placeholder="৬ সংখ্যার OTP"/></label>
- <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Verify & Continue"}</button>
- <button type="button" className="auth-outline" disabled={busy} onClick={resendOtp}>Resend OTP</button>
- </form>:kind==="signin"?<form onSubmit={submit}>
- <label className="auth-label">Phone Number<input required type="tel" value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="01XXXXXXXXX" autoComplete="username"/></label>
- <div className="auth-label-row"><label>Password (পাসওয়ার্ড)</label></div><div className="password-wrap"><input className="auth-input" required type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" autoComplete="current-password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div>
- <div className="forgot-row"><button type="button" className="auth-link" onClick={forgot}>Forgotten Password?</button></div>
- <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Login"}</button>
- <div className="auth-divider">Don't have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signup");setMsg("")}}>Create Your Account</button>
- </form>:<form onSubmit={submit}>
- <label className="auth-label">Name (আপনার নাম) *<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Name" autoComplete="name"/></label>
- <label className="auth-label">Phone Number (ফোন নম্বর) *<input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="01XXXXXXXXX" autoComplete="tel"/></label>
- <label className="auth-label">Email (ঐচ্ছিক)<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address (optional)" autoComplete="email"/></label>
- <label className="auth-label">Address (আপনার ঠিকানা) *<textarea required value={address} onChange={e=>setAddress(e.target.value)} placeholder="Address"/></label>
- <label className="auth-label">Password (পাসওয়ার্ড) *<div className="password-wrap"><input required minLength={6} type={showRegisterPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Min 6 characters" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowRegisterPassword(!showRegisterPassword)} aria-label="Toggle password visibility">{showRegisterPassword?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
- <label className="auth-label">Confirm Password (কনফার্ম পাসওয়ার্ড) *<div className="password-wrap"><input required type={showConfirm?"text":"password"} value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Confirm Password" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(!showConfirm)} aria-label="Toggle confirm password visibility">{showConfirm?<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg>:<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
- <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Register"}</button><div className="auth-divider">Already have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signin");setMsg("")}}>Login</button>
- </form>}{msg&&<p className="auth-message" role="status">{msg}</p>}</section></main></>;
-}
+ async function sendResetOtp(e:React.FormEvent){
+  e.preventDefault();setMsg("");
+  const value=resetIdentity.trim(),phoneValue=normalizePhone(value);
+  if(!value.includes("@")&&!isValidPhone(phoneValue)){setMsg("সঠিক Email অথবা Phone number লিখুন।");return}
+  setBusy(true);
+  const result=value.includes("@")
+   ? await sb.auth.resetPasswordForEmail(value)
+   : await sb.auth.signInWithOtp({phone:phoneValue,options:{shouldCreateUser:false}});
+  setBusy(false);
+  if(result.error){void reportWebsiteIssue({feature:"Account / Password Reset",message:result.error.message});setMsg("OTP পাঠানো যায়নি। নম্বর/Email যাচাই করে আবার চেষ্টা করুন।");return}
+  setResetIdentity(value.includes("@")?value:phoneValue);setResetStep("otp");
+  setMsg(value.includes("@")?"আপনার Email-এ Password Reset OTP পাঠানো হয়েছে।":"আপনার ফোনে Password Reset SMS OTP পাঠানো হয়েছে।");
+ }
+ async function verifyResetOtp(e:React.FormEvent){
+  e.preventDefault();if(!/^\\d{6}$/.test(otp.trim())){setMsg("৬ সংখ্যার OTP লিখুন।");return}
+  setBusy(true);
+  const emailMode=resetIdentity.includes("@");
+  const result=emailMode
+   ? await sb.auth.verifyOtp({email:resetIdentity,token:otp.trim(),type:"recovery"})
+   : await sb.auth.verifyOtp({phone:resetIdentity,token:otp.trim(),type:"sms"});
+  setBusy(false);
+  if(result.error){void reportWebsiteIssue({feature:"Account / Password Reset OTP",message:result.error.message});setMsg("OTP সঠিক নয় অথবা মেয়াদ শেষ হয়েছে। আবার চেষ্টা করুন।");return}
+  setResetStep("password");setMsg("OTP Verify হয়েছে। এখন নতুন Password সেট করুন।");
+ }
+ async function saveNewPassword(e:React.FormEvent){
+  e.preventDefault();if(newPassword.length<6){setMsg("নতুন Password কমপক্ষে ৬ অক্ষরের হতে হবে।");return}
+  setBusy(true);const {error}=await sb.auth.updateUser({password:newPassword});setBusy(false);
+  if(error){void reportWebsiteIssue({feature:"Account / Password Update",message:error.message});setMsg(error.message);return}
+  await sb.auth.signOut();setResetMode(false);setResetStep("identity");setIdentity(resetIdentity);setPassword("");setNewPassword("");setOtp("");
+  window.history.replaceState(null,"","/auth?identifier="+encodeURIComponent(resetIdentity));
+  setMsg("Password সফলভাবে পরিবর্তন হয়েছে। নতুন Password দিয়ে Login করুন।");
+ }
