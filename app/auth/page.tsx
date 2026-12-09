@@ -93,7 +93,7 @@ export default function Auth(){
   setMsg(value.includes("@")?"আপনার Email-এ Password Reset OTP পাঠানো হয়েছে।":"আপনার ফোনে Password Reset SMS OTP পাঠানো হয়েছে।");
  }
  async function verifyResetOtp(e:React.FormEvent){
-  e.preventDefault();if(!/^\\d{6}$/.test(otp.trim())){setMsg("৬ সংখ্যার OTP লিখুন।");return}
+  e.preventDefault();if(!/^\d{6}$/.test(otp.trim())){setMsg("৬ সংখ্যার OTP লিখুন।");return}
   setBusy(true);
   const emailMode=resetIdentity.includes("@");
   const result=emailMode
