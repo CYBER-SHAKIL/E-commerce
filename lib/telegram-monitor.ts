@@ -17,7 +17,7 @@ function clean(value: unknown, max = 500): string {
     .replace(/https?:\/\/[^\s]+/gi, "[url]")
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
     .replace(/\b(?:Bearer|Basic)\s+\S+/gi, "[credential]")
-    .replace(/(?:password|token|secret|authorization)\s*[:=]\s*[^\s,;]+/gi, "$1=[redacted]")
+    .replace(/(?:password|token|secret|authorization)\s*[:=]\s*[^\s,;]+/gi, "[redacted]")
     .replace(/[\r\n\t]+/g, " ")
     .slice(0, max);
 }
