@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const allowedFeatures = new Set([
   "Account / Login", "Account / Register", "Account / Password Reset",
-  "Order Tracking", "Checkout", "Cart", "Product Loading", "Admin Dashboard",
+  "Order Tracking", "Checkout", "Order Placement", "Payment", "Cart", "Product Loading", "Admin Dashboard",
   "Website JavaScript", "API Request",
 ]);
 const recentByIp = new Map<string, number>();
