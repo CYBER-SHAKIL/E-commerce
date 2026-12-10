@@ -6,13 +6,13 @@ import StoreChrome from "@/components/StoreChrome";
 import {reportWebsiteIssue} from "@/lib/monitoring-client";
 
 function normalizePhone(value:string){
- const raw=value.trim().replace(/[\\s()-]/g,"");
- if(/^01[3-9]\\d{8}$/.test(raw)) return "+88"+raw;
- if(/^8801[3-9]\\d{8}$/.test(raw)) return "+"+raw;
+ const raw=value.trim().replace(/[\s()-]/g,"");
+ if(/^01[3-9]\d{8}$/.test(raw)) return "+88"+raw;
+ if(/^8801[3-9]\d{8}$/.test(raw)) return "+"+raw;
  return raw;
 }
 function isValidPhone(value:string){
- return /^\\+[1-9]\\d{7,14}$/.test(value);
+ return /^\+[1-9]\d{7,14}$/.test(value);
 }
 
 export default function Auth(){
@@ -39,7 +39,7 @@ export default function Auth(){
    const normalizedPhone=normalizePhone(phone);
    if(!isValidPhone(normalizedPhone)){setBusy(false);setMsg("সঠিক বাংলাদেশি মোবাইল নম্বর দিন। উদাহরণ: 01XXXXXXXXX");return}
    const requiredEmail=email.trim().toLowerCase();
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(requiredEmail)){setBusy(false);setMsg("সঠিক Email address লিখুন।");return}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requiredEmail)){setBusy(false);setMsg("সঠিক Email address লিখুন।");return}
    const {data,error}=await sb.auth.signUp({phone:normalizedPhone,password,options:{data:{full_name:name.trim(),email:requiredEmail,address:address.trim()}}});
    setBusy(false);
    if(error){void reportWebsiteIssue({feature:"Account / Register",message:error.message});setMsg(error.message);return}
@@ -65,10 +65,10 @@ export default function Auth(){
    location.href=admin?.is_active?"/admin":safeNext;
   }
  }
- async function forgot(){setResetMode(true);setResetStep("identity");setResetIdentity(identity.trim());setOtp("");setNewPassword("");setMsg("");}
+ async function forgot(){setResetMode(true);setResetStep("identity");setResetIdentity(identity.trim());setNewPassword("");setMsg("");}
  async function sendResetLink(e:React.FormEvent){
   e.preventDefault();setMsg("");const value=resetIdentity.trim().toLowerCase();
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)){setMsg("সঠিক Email address লিখুন।");return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){setMsg("সঠিক Email address লিখুন।");return}
   setBusy(true);
   const result=await sb.auth.resetPasswordForEmail(value,{redirectTo:`${window.location.origin}/auth?mode=recovery`});
   setBusy(false);
