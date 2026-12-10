@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     if (authError) return NextResponse.json({ ok: false, error: "Could not verify session" }, { status: 401 });
 
     const { orderId, phone } = await request.json();
-    const guestPhone = typeof phone === "string" ? phone.replace(/\\D/g, "") : "";
+    const guestPhone = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
     if (!user && !/^01[3-9][0-9]{8}$/.test(guestPhone)) {
       return NextResponse.json({ ok: false, error: "Valid guest phone is required" }, { status: 401 });
     }
