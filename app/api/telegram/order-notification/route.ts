@@ -11,11 +11,13 @@ export async function POST(request: NextRequest) {
   try {
     const sessionClient = await createClient();
     const { data: { user }, error: authError } = await sessionClient.auth.getUser();
-    if (authError || !user) {
-      return NextResponse.json({ ok: false, error: "Authentication required" }, { status: 401 });
-    }
+    if (authError) return NextResponse.json({ ok: false, error: "Could not verify session" }, { status: 401 });
 
-    const { orderId } = await request.json();
+    const { orderId, phone } = await request.json();
+    const guestPhone = typeof phone === "string" ? phone.replace(/\\D/g, "") : "";
+    if (!user && !/^01[3-9][0-9]{8}$/.test(guestPhone)) {
+      return NextResponse.json({ ok: false, error: "Valid guest phone is required" }, { status: 401 });
+    }
     if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) {
       return NextResponse.json({ ok: false, error: "Invalid order ID" }, { status: 400 });
     }
@@ -31,12 +33,12 @@ export async function POST(request: NextRequest) {
     const admin = createAdminClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: order, error } = await admin
+    let orderQuery = admin
       .from("orders")
       .select("id,order_number,user_id,status,customer_name,customer_email,customer_phone,district,upazila,delivery_address,postal_code,order_notes,subtotal,discount_total,delivery_charge,grand_total,coupon_code,order_items(product_name,quantity,unit_price,line_total),payments(method,status,amount,transaction_id,sender_phone)")
-      .eq("id", orderId)
-      .eq("user_id", user.id)
-      .maybeSingle();
+      .eq("id", orderId);
+    orderQuery = user ? orderQuery.eq("user_id", user.id) : orderQuery.is("user_id", null).eq("customer_phone", guestPhone);
+    const { data: order, error } = await orderQuery.maybeSingle();
 
     if (error) throw error;
     if (!order) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
