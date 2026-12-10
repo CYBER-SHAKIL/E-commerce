@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     if (error) throw error;
     if (!order) return NextResponse.json({ ok: false, error: "Order not found" }, { status: 404 });
 
-    const payment = Array.isArray(order.payments) ? order.payments[0] : null;
+    const payment = Array.isArray(order.payments) ? order.payments[0] : order.payments && typeof order.payments === "object" ? order.payments : null;
     const items = Array.isArray(order.order_items) ? order.order_items : [];
     const lines = [
       "🛍️ SHAKIL STORE — NEW ORDER",
@@ -61,6 +61,7 @@ export async function POST(request: NextRequest) {
       ...items.map((item: any) => "• " + item.product_name + " × " + item.quantity + " — " + money(item.line_total)),
       "",
       "Subtotal: " + money(order.subtotal),
+      "Coupon: " + (order.coupon_code || "—"),
       "Discount: " + money(order.discount_total),
       "Delivery: " + money(order.delivery_charge),
       "TOTAL: " + money(order.grand_total),
