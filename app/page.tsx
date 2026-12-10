@@ -59,7 +59,7 @@ export default function Home(){
   }
   setBusy(false);
   if(placedOrder?.order_id){
-   try{const notice=await fetch("/api/telegram/order-notification",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({orderId:placedOrder.order_id})});if(!notice.ok){void reportWebsiteIssue({feature:"API Request",message:"Order notification API returned HTTP "+notice.status,status:notice.status});console.warn("Telegram order notification was not delivered")}}catch(notificationError){void reportWebsiteIssue({feature:"API Request",message:notificationError instanceof Error?notificationError.message:"Order notification request failed"});console.warn("Telegram order notification request failed",notificationError)}
+   try{const notice=await fetch("/api/telegram/order-notification",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({orderId:placedOrder.order_id,...(!user?{phone:newAddr.phone.replace(/\D/g,"")}:{})})});if(!notice.ok){void reportWebsiteIssue({feature:"API Request",message:"Order notification API returned HTTP "+notice.status,status:notice.status});console.warn("Telegram order notification was not delivered")}}catch(notificationError){void reportWebsiteIssue({feature:"API Request",message:notificationError instanceof Error?notificationError.message:"Order notification request failed"});console.warn("Telegram order notification request failed",notificationError)}
   }
   setOrderSuccess(placedOrder?.order_number||"Your order has been received");setDrawer("");setCart({});setTransactionId("");setSenderLast3("");
   if(user)loadCart();else localStorage.removeItem("ss-cart");
