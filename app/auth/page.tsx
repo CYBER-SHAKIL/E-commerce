@@ -39,18 +39,29 @@ export default function Auth(){
    const normalizedPhone=normalizePhone(phone);
    if(!isValidPhone(normalizedPhone)){setBusy(false);setMsg("সঠিক বাংলাদেশি মোবাইল নম্বর দিন। উদাহরণ: 01XXXXXXXXX");return}
    const requiredEmail=email.trim().toLowerCase();
-   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requiredEmail)){setBusy(false);setMsg("সঠিক Email address লিখুন।");return}
-   const {data,error}=await sb.auth.signUp({phone:normalizedPhone,password,options:{data:{full_name:name.trim(),email:requiredEmail,address:address.trim()}}});
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(requiredEmail)){setBusy(false);setMsg("সঠিক Email address লিখুন।");return}
+   // Register with email/password only. Keep phone as customer contact metadata;
+   // this does not require Supabase Phone Auth or SMS signup to be enabled.
+   const {data,error}=await sb.auth.signUp({
+    email:requiredEmail,
+    password,
+    options:{data:{
+     full_name:name.trim(),
+     phone:normalizedPhone,
+     phone_number:phone.trim(),
+     address:address.trim()
+    },emailRedirectTo:`${window.location.origin}/auth`}
+   });
    setBusy(false);
    if(error){void reportWebsiteIssue({feature:"Account / Register",message:error.message});setMsg(error.message);return}
-   if(!data.user||!data.session){
-    setMsg("Account তৈরি করার জন্য Supabase Auth-এ Phone provider চালু এবং Phone/Email confirmation বন্ধ করতে হবে। সেটিংস চালু না থাকায় এখনই Login করা যাচ্ছে না।");
-    return;
+   if(!data.user){setMsg("Account তৈরি করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।");return}
+   setKind("signin");setIdentity(requiredEmail);setPassword("");setConfirm("");
+   if(!data.session){
+    setMsg("Registration সফল হয়েছে। আপনার Email Inbox অথবা Spam Folder থেকে confirmation link-এ ক্লিক করে Account চালু করুন, তারপর Email ও Password দিয়ে Login করুন।");
+   }else{
+    setMsg("Account সফলভাবে তৈরি হয়েছে। এখন Email ও Password দিয়ে Login করতে পারবেন।");
    }
-   const {error:emailLinkError}=await sb.auth.updateUser({email:requiredEmail});
-   setKind("signin");setIdentity(normalizedPhone);setPassword("");setConfirm("");
-   setMsg(emailLinkError?"Account তৈরি হয়েছে। Phone দিয়ে Login করুন; Email login চালু করতে inbox থেকে confirmation সম্পন্ন করুন।":"Account তৈরি হয়েছে। Phone দিয়ে Login করুন; Email confirmation হলে Email দিয়েও Login করতে পারবেন।");
-   window.history.replaceState(null,"","/auth?identifier="+encodeURIComponent(normalizedPhone));
+   window.history.replaceState(null,"","/auth?identifier="+encodeURIComponent(requiredEmail));
   }else{
    const value=identity.trim();
    const normalizedPhone=normalizePhone(value);
