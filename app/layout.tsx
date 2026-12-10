@@ -52,6 +52,9 @@ export const metadata: Metadata = {
     },
   },
   category: "shopping",
+  verification: {
+    google: "AIgWk9jUWuZnwAX9apVDavcgs_Os_HUpYnbcbyDGZnA",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
