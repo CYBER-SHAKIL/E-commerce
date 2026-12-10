@@ -18,7 +18,7 @@ function isValidPhone(value:string){
 export default function Auth(){
  const sb=createClient();
  const [kind,setKind]=useState<"signin"|"signup">("signin");
- const [identity,setIdentity]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[name,setName]=useState(""),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[showPassword,setShowPassword]=useState(false),[showRegisterPassword,setShowRegisterPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[resetMode,setResetMode]=useState(false),[resetStep,setResetStep]=useState<"identity"|"password">("identity"),[resetIdentity,setResetIdentity]=useState(""),[newPassword,setNewPassword]=useState(""),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
+ const [identity,setIdentity]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[name,setName]=useState(""),[address,setAddress]=useState(""),[password,setPassword]=useState(""),[confirm,setConfirm]=useState(""),[showPassword,setShowPassword]=useState(false),[showRegisterPassword,setShowRegisterPassword]=useState(false),[showConfirm,setShowConfirm]=useState(false),[resetMode,setResetMode]=useState(false),[resetStep,setResetStep]=useState<"identity"|"password">("identity"),[resetIdentity,setResetIdentity]=useState(""),[pendingConfirmationEmail,setPendingConfirmationEmail]=useState(""),[newPassword,setNewPassword]=useState(""),[msg,setMsg]=useState(""),[busy,setBusy]=useState(false);
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search);
   if(params.get("mode")==="signup")setKind("signup");
@@ -57,8 +57,14 @@ export default function Auth(){
    if(!data.user){setMsg("Account তৈরি করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।");return}
    setKind("signin");setIdentity(requiredEmail);setPassword("");setConfirm("");
    if(!data.session){
-    setMsg("Registration সফল হয়েছে। আপনার Email Inbox অথবা Spam Folder থেকে confirmation link-এ ক্লিক করে Account চালু করুন, তারপর Email ও Password দিয়ে Login করুন।");
+    setPendingConfirmationEmail(requiredEmail);
+    if(data.user.identities?.length===0){
+     setMsg("এই Email দিয়ে Account আগে থেকেই আছে। Login করুন অথবা Password ভুলে গেলে Forgotten Password ব্যবহার করুন। Confirmation pending থাকলে নিচের Resend Confirmation Link চাপুন।");
+    }else{
+     setMsg("Registration request গ্রহণ করা হয়েছে। Email confirmation প্রয়োজন। Inbox/Spam-এ না পেলে নিচের Resend Confirmation Link চাপুন।");
+    }
    }else{
+    setPendingConfirmationEmail("");
     setMsg("Account সফলভাবে তৈরি হয়েছে। এখন Email ও Password দিয়ে Login করতে পারবেন।");
    }
    window.history.replaceState(null,"","/auth?identifier="+encodeURIComponent(requiredEmail));
@@ -74,6 +80,18 @@ export default function Auth(){
    const safeNext=requested.startsWith("/")&&!requested.startsWith("//")?requested:"/account";
    location.href=admin?.is_active?"/admin":safeNext;
   }
+ }
+ async function resendConfirmation(){
+  if(!pendingConfirmationEmail)return;
+  setBusy(true);
+  const {error}=await sb.auth.resend({type:"signup",email:pendingConfirmationEmail,options:{emailRedirectTo:"https://shakil-ecommerce-bd.vercel.app/auth"}});
+  setBusy(false);
+  if(error){
+   void reportWebsiteIssue({feature:"Account / Resend Confirmation",message:error.message});
+   setMsg(/already confirmed/i.test(error.message)?"এই Email ইতিমধ্যে confirm করা হয়েছে। সরাসরি Login করুন।":"Confirmation email পাঠানো যায়নি: "+error.message);
+   return;
+  }
+  setMsg("Confirmation link পাঠানোর অনুরোধ সফল হয়েছে। Inbox ও Spam Folder দেখুন।");
  }
  async function forgot(){setResetMode(true);setResetStep("identity");setResetIdentity(identity.trim());setNewPassword("");setMsg("");}
  async function sendResetLink(e:React.FormEvent){
@@ -105,5 +123,5 @@ export default function Auth(){
  <label className="auth-label">Password (পাসওয়ার্ড) *<div className="password-wrap"><input required minLength={6} type={showRegisterPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Min 6 characters" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowRegisterPassword(!showRegisterPassword)} aria-label="Toggle password visibility">{showRegisterPassword?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A11.8 11.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
  <label className="auth-label">Confirm Password (কনফার্ম পাসওয়ার্ড) *<div className="password-wrap"><input required type={showConfirm?"text":"password"} value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Confirm Password" autoComplete="new-password"/><button type="button" className="password-toggle" onClick={()=>setShowConfirm(!showConfirm)} aria-label="Toggle confirm password visibility">{showConfirm?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A11.8 11.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div></label>
  <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Register"}</button><div className="auth-divider">Already have an account?</div><button type="button" className="auth-outline" onClick={()=>{setKind("signin");setMsg("")}}>Login</button>
- </form>}{msg&&<p className="auth-message" role="status">{msg}</p>}</section></main></>;
+ </form>}{msg&&<p className="auth-message" role="status">{msg}</p>}{pendingConfirmationEmail&&!resetMode&&<button type="button" className="auth-outline" disabled={busy} onClick={resendConfirmation}>{busy?"Please wait...":"Resend Confirmation Link"}</button>}</section></main></>;
 }
