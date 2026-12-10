@@ -50,7 +50,7 @@ export default function Auth(){
      phone:normalizedPhone,
      phone_number:phone.trim(),
      address:address.trim()
-    },emailRedirectTo:`${window.location.origin}/auth`}
+    },emailRedirectTo:"https://shakil-ecommerce-bd.vercel.app/auth"}
    });
    setBusy(false);
    if(error){void reportWebsiteIssue({feature:"Account / Register",message:error.message});setMsg(error.message);return}
