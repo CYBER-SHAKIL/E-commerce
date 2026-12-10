@@ -39,7 +39,7 @@ export default function Auth(){
    const normalizedPhone=normalizePhone(phone);
    if(!isValidPhone(normalizedPhone)){setBusy(false);setMsg("সঠিক বাংলাদেশি মোবাইল নম্বর দিন। উদাহরণ: 01XXXXXXXXX");return}
    const requiredEmail=email.trim().toLowerCase();
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(requiredEmail)){setBusy(false);setMsg("সঠিক Email address লিখুন।");return}
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requiredEmail)){setBusy(false);setMsg("সঠিক Email address লিখুন।");return}
    // Register with email/password only. Keep phone as customer contact metadata;
    // this does not require Supabase Phone Auth or SMS signup to be enabled.
    const {data,error}=await sb.auth.signUp({
