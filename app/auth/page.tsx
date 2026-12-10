@@ -63,10 +63,9 @@ export default function Auth(){
    }
    window.history.replaceState(null,"","/auth?identifier="+encodeURIComponent(requiredEmail));
   }else{
-   const value=identity.trim();
-   const normalizedPhone=normalizePhone(value);
-   const credentials=value.includes("@")?{email:value,password}:{phone:normalizedPhone,password};
-   if(!value.includes("@")&&!isValidPhone(normalizedPhone)){setBusy(false);setMsg("আপনার রেজিস্টার করা Email অথবা সঠিক Phone number লিখুন।");return}
+   const value=identity.trim().toLowerCase();
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){setBusy(false);setMsg("সঠিক Email address লিখুন।");return}
+   const credentials={email:value,password};
    const {data,error}=await sb.auth.signInWithPassword(credentials);
    setBusy(false);
    if(error){void reportWebsiteIssue({feature:"Account / Login",message:error.message});setMsg(error.message);return}
@@ -93,7 +92,7 @@ export default function Auth(){
  }
  return <><StoreChrome/><main className="auth-page"><div className="auth-crumb"><Link href="/">⌂</Link><span>/</span>{resetMode?"Reset Password":kind==="signin"?"Login":"Register"}</div><section className="auth-card"><h1>{resetMode?"Reset Password":kind==="signin"?"Account Login":"Register Account"}</h1>
  {resetMode?(resetStep==="identity"?<form onSubmit={sendResetLink}><label className="auth-label">Account Email<input required type="email" value={resetIdentity} onChange={e=>setResetIdentity(e.target.value)} placeholder="Enter your registered email" autoComplete="email"/></label><button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Send Reset Link"}</button><button type="button" className="auth-outline" onClick={()=>{setResetMode(false);setMsg("")}}>Back to Login</button></form>:<form onSubmit={saveNewPassword}><label className="auth-label">New Password<input required minLength={6} type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password"/></label><button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Update Password"}</button></form>):kind==="signin"?<form onSubmit={submit}>
- <label className="auth-label">Email অথবা Phone Number<input required type="text" value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="Email / 01XXXXXXXXX" autoComplete="username"/></label>
+ <label className="auth-label">Email Address (ইমেইল)<input required type="email" value={identity} onChange={e=>setIdentity(e.target.value)} placeholder="Enter your email address" autoComplete="email"/></label>
  <div className="auth-label-row"><label>Password (পাসওয়ার্ড)</label></div><div className="password-wrap"><input className="auth-input" required type={showPassword?"text":"password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" autoComplete="current-password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A11.8 11.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>}</button></div>
  <div className="forgot-row"><button type="button" className="auth-link" onClick={forgot}>Forgotten Password?</button></div>
  <button className="auth-submit" disabled={busy}>{busy?"Please wait...":"Login"}</button>
