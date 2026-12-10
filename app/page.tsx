@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -17,7 +17,7 @@ const stars=(n:number)=>"★".repeat(Math.round(n))+"☆".repeat(5-Math.round(n)
 const categoryPriority=(c:any)=>{const key=String(c?.slug||c?.name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-");return key==="gadgets"||key==="gadget"?0:key==="fashion"||key==="clothing"||key==="apparel"?1:key==="lifestyle"||key==="accessories"||key==="home-living"||key==="home-and-living"?2:3};
 const sortCategories=(items:any[])=>[...items].sort((a,b)=>categoryPriority(a)-categoryPriority(b)||(Number(a.sort_order)||0)-(Number(b.sort_order)||0));
 export default function Home(){
- const router=useRouter(),sb=useMemo(()=>createClient(),[]),[products,setProducts]=useState<P[]>([]),[cats,setCats]=useState<any[]>([]),[user,setUser]=useState<any>(null),[query,setQuery]=useState(""),[cat,setCat]=useState("all"),[sort,setSort]=useState("featured"),[page,setPage]=useState(1),[heroBanners,setHeroBanners]=useState<any[]>([]),[cart,setCart]=useState<Record<string,number>>({}),[drawer,setDrawer]=useState(""),[busy,setBusy]=useState(false),[msg,setMsg]=useState(""),[selected,setSelected]=useState<P|null>(null),[reviews,setReviews]=useState<any[]>([]),[addresses,setAddresses]=useState<A[]>([]),[addressId,setAddressId]=useState(""),[pay,setPay]=useState("cod"),[deliveryZone,setDeliveryZone]=useState("outside_dhaka"),[transactionId,setTransactionId]=useState(""),[senderLast3,setSenderLast3]=useState(""),[coupon,setCoupon]=useState(""),[couponApplied,setCouponApplied]=useState(""),[couponDiscount,setCouponDiscount]=useState(0),[couponMessage,setCouponMessage]=useState(""),[couponBusy,setCouponBusy]=useState(false),[notes,setNotes]=useState(""),[newAddr,setNewAddr]=useState({recipient_name:"",phone:"",district:"",upazila:"",postal_code:"",address_line:""}),[rating,setRating]=useState(5),[reviewTitle,setReviewTitle]=useState(""),[reviewBody,setReviewBody]=useState(""),[orderSuccess,setOrderSuccess]=useState(""),[menuOpen,setMenuOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[bannerSlide,setBannerSlide]=useState(0),[touchX,setTouchX]=useState<number|null>(null);
+ const router=useRouter(),sb=useMemo(()=>createClient(),[]),orderLock=useRef(false),[products,setProducts]=useState<P[]>([]),[cats,setCats]=useState<any[]>([]),[user,setUser]=useState<any>(null),[query,setQuery]=useState(""),[cat,setCat]=useState("all"),[sort,setSort]=useState("featured"),[page,setPage]=useState(1),[heroBanners,setHeroBanners]=useState<any[]>([]),[cart,setCart]=useState<Record<string,number>>({}),[drawer,setDrawer]=useState(""),[busy,setBusy]=useState(false),[msg,setMsg]=useState(""),[selected,setSelected]=useState<P|null>(null),[reviews,setReviews]=useState<any[]>([]),[addresses,setAddresses]=useState<A[]>([]),[addressId,setAddressId]=useState(""),[pay,setPay]=useState("cod"),[deliveryZone,setDeliveryZone]=useState("outside_dhaka"),[transactionId,setTransactionId]=useState(""),[senderLast3,setSenderLast3]=useState(""),[coupon,setCoupon]=useState(""),[couponApplied,setCouponApplied]=useState(""),[couponDiscount,setCouponDiscount]=useState(0),[couponMessage,setCouponMessage]=useState(""),[couponBusy,setCouponBusy]=useState(false),[notes,setNotes]=useState(""),[newAddr,setNewAddr]=useState({recipient_name:"",phone:"",district:"",upazila:"",postal_code:"",address_line:""}),[rating,setRating]=useState(5),[reviewTitle,setReviewTitle]=useState(""),[reviewBody,setReviewBody]=useState(""),[orderSuccess,setOrderSuccess]=useState(""),[menuOpen,setMenuOpen]=useState(false),[searchOpen,setSearchOpen]=useState(false),[bannerSlide,setBannerSlide]=useState(0),[touchX,setTouchX]=useState<number|null>(null);
  useEffect(()=>{const params=new URLSearchParams(location.search);const q=params.get("q");if(q)setQuery(q);const wanted=params.get("category");if(wanted&&cats.length){const found=cats.find(x=>x.id===wanted||x.slug===wanted);if(found)setCat(found.id)}if(params.get("checkout")==="1")setDrawer("checkout");else if(params.get("openCart")==="1")setDrawer("cart");load();sb.auth.getUser().then(x=>setUser(x.data.user));const {data:{subscription}}=sb.auth.onAuthStateChange((_e,s)=>setUser(s?.user??null));return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{if(user){loadCart();loadAddresses();if(new URLSearchParams(location.search).get("checkout")==="1"){setDrawer("checkout");window.history.replaceState(null,"",location.pathname+location.hash)}}else{try{setCart(JSON.parse(localStorage.getItem("ss-cart")||"{}"))}catch{setCart({})}}},[user]);
  useEffect(()=>{const categoryClient=createClient();const refreshCategories=async()=>{const {data,error}=await categoryClient.from("categories").select("id,name,slug").eq("is_active",true).order("sort_order");if(!error)setCats(sortCategories(data||[]))};void refreshCategories();const channel=categoryClient.channel("home-category-sync").on("postgres_changes",{event:"*",schema:"public",table:"categories"},()=>void refreshCategories()).subscribe();const fallback=window.setInterval(()=>void refreshCategories(),20000);return()=>{window.clearInterval(fallback);void categoryClient.removeChannel(channel)}},[]);
@@ -46,13 +46,15 @@ export default function Home(){
   setCouponApplied(result.coupon_code);setCouponDiscount(Number(result.discount));setCoupon(result.coupon_code);setCouponMessage(result.message||"Coupon applied successfully");
  }
  async function order(){
+  if(orderLock.current||busy)return;
   if(pay!=="cod"&&(!transactionId.trim()||!/^[A-Za-z0-9]{3}$/.test(senderLast3))){setMsg("Transaction ID দিন এবং sender number-এর শেষ ৩ সংখ্যা লিখুন");return}
+  orderLock.current=true;
   setBusy(true);
   let placedOrder:any=null;
   if(!user){
    const phone=newAddr.phone.replace(/\D/g,"");
    if(!newAddr.recipient_name.trim()||!/^01[3-9]\d{8}$/.test(phone)||!newAddr.district.trim()||!newAddr.upazila.trim()||!newAddr.address_line.trim()){
-    setBusy(false);setMsg("নাম, সঠিক ১১ সংখ্যার মোবাইল, জেলা, উপজেলা/থানা এবং সম্পূর্ণ ঠিকানা পূরণ করুন।");return;
+    orderLock.current=false;setBusy(false);setMsg("নাম, সঠিক ১১ সংখ্যার মোবাইল, জেলা, উপজেলা/থানা এবং সম্পূর্ণ ঠিকানা পূরণ করুন।");return;
    }
    const guestItems=items.map(p=>({product_id:p.id,quantity:cart[p.id]}));
    const {data,error}=await sb.rpc("place_guest_order",{
@@ -61,20 +63,21 @@ export default function Home(){
     p_payment_method:pay,p_order_notes:notes||null,p_coupon_code:couponApplied||null,
     p_transaction_id:pay==="cod"?null:transactionId.trim(),p_sender_last3:pay==="cod"?null:senderLast3
    });
-   if(error){setBusy(false);void reportWebsiteIssue({feature:"Guest Checkout",message:error.message});setMsg(error.message);return}
+   if(error){orderLock.current=false;setBusy(false);if(!/Your cart has no available products|Your cart is empty/i.test(error.message))void reportWebsiteIssue({feature:"Guest Checkout",message:error.message});setMsg(error.message);return}
    placedOrder=data?.[0];
   }else{
-   if(!addressId){setBusy(false);setMsg("Select or add a delivery address");return}
+   if(!addressId){orderLock.current=false;setBusy(false);setMsg("Select or add a delivery address");return}
    const {data,error}=await sb.rpc("place_order_with_payment_details",{p_address_id:addressId,p_payment_method:pay,p_order_notes:notes||null,p_coupon_code:couponApplied||null,p_transaction_id:pay==="cod"?null:transactionId.trim(),p_sender_last3:pay==="cod"?null:senderLast3});
-   if(error){setBusy(false);void reportWebsiteIssue({feature:pay==="cod"?"Order Placement":"Payment",message:error.message});setMsg(error.message);return}
+   if(error){orderLock.current=false;setBusy(false);if(!/Your cart has no available products|Your cart is empty/i.test(error.message))void reportWebsiteIssue({feature:pay==="cod"?"Order Placement":"Payment",message:error.message});setMsg(error.message);return}
    placedOrder=data?.[0];
   }
-  setBusy(false);
+  if(!placedOrder?.order_id){orderLock.current=false;setBusy(false);setMsg("Order confirmation could not be verified. Please check your order history before retrying.");return}
   if(placedOrder?.order_id){
    try{const notice=await fetch("/api/telegram/order-notification",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({orderId:placedOrder.order_id,...(!user?{phone:newAddr.phone.replace(/\D/g,"")}:{})})});if(!notice.ok){void reportWebsiteIssue({feature:"API Request",message:"Order notification API returned HTTP "+notice.status,status:notice.status});console.warn("Telegram order notification was not delivered")}}catch(notificationError){void reportWebsiteIssue({feature:"API Request",message:notificationError instanceof Error?notificationError.message:"Order notification request failed"});console.warn("Telegram order notification request failed",notificationError)}
   }
-  setOrderSuccess(placedOrder?.order_number||"Your order has been received");setDrawer("");setCart({});setTransactionId("");setSenderLast3("");
+  setOrderSuccess(placedOrder.order_number||"Your order has been received");setDrawer("");setCart({});setTransactionId("");setSenderLast3("");
   if(user)loadCart();else localStorage.removeItem("ss-cart");
+  orderLock.current=false;setBusy(false);
  }
  async function postReview(){if(!user||!selected)return;const {error}=await sb.rpc("submit_product_review",{p_product_id:selected.id,p_rating:rating,p_title:reviewTitle,p_body:reviewBody});setMsg(error?error.message:"Review sent for admin moderation.");if(!error){setReviewTitle("");setReviewBody("")}}
  const selectCategory=(key:string)=>{const found=cats.find(c=>c.id===key||c.slug===key);const value=found?.id||"all";setCat(value);setPage(1);window.dispatchEvent(new CustomEvent("store:select-category",{detail:found?.slug||found?.id||"all"}));window.history.replaceState(null,"",found?"/?category="+encodeURIComponent(found.slug||found.id)+"#shop":"/#shop")};
